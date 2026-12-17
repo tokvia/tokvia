@@ -1,0 +1,73 @@
+/* Tokvia — preto/grafite, rosa/magenta, salmão, laranja */
+:root{
+  --fundo:#0b0b0f; --grafite:#14141b; --grafite2:#1a1a23;
+  --borda:#2a2a35; --texto:#f2f2f5; --muted:#9a9aa5;
+  --rosa:#ff4fa3; --rosa-claro:#ff8fc0; --salmao:#ffb59d;
+  --salmao-fraco:#e8a58c; --laranja:#ff8a3d; --verde:#3ddc84; --vermelho:#ff5c5c;
+}
+*{box-sizing:border-box}
+body{background:var(--fundo);color:var(--texto);margin:0;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:10px 18px;border-bottom:2px solid var(--rosa);background:var(--grafite);
+  flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px}
+.nome{font-size:26px;font-weight:800;color:var(--rosa);letter-spacing:.5px}
+.subtitulo{color:var(--muted);font-size:12px}
+.atualizado{color:var(--muted);font-size:12px}
+.filtros{display:flex;gap:12px;flex-wrap:wrap;align-items:end;
+  padding:14px 18px;background:var(--grafite2);border-bottom:1px solid var(--borda)}
+.filtros label,.agente-campos label{display:flex;flex-direction:column;gap:4px;
+  font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--salmao)}
+input,select{background:#0e0e14;color:var(--texto);border:1px solid var(--borda);
+  border-radius:6px;padding:8px 10px;font-size:14px;min-width:170px}
+input:focus,select:focus{outline:2px solid var(--rosa);border-color:transparent}
+.btn{background:var(--rosa);color:#fff;border:0;border-radius:6px;cursor:pointer;
+  padding:9px 16px;font-weight:700;font-size:14px}
+.btn:hover{background:var(--rosa-claro)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn-fantasma{background:transparent;color:var(--salmao);border:1px solid var(--salmao)}
+.btn-grande{font-size:16px;padding:14px 22px;width:100%}
+.mensagem{margin:14px 18px 0;padding:12px 14px;border-radius:8px;
+  background:#2a1220;border:1px solid var(--rosa);color:#ffd9e8;white-space:pre-wrap}
+.mensagem.ok{background:#0f2418;border-color:var(--verde);color:#c9f5dd}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;padding:16px 18px 4px}
+.kpi{background:var(--grafite);border:1px solid var(--borda);border-radius:10px;padding:14px}
+.kpi.destaque{border-color:var(--laranja)}
+.kpi .rotulo{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.kpi .valor{font-size:30px;font-weight:800;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .valor small{font-size:14px;color:var(--muted);font-weight:400}
+.kpi .detalhe{color:var(--muted);font-size:12px;word-break:break-all}
+.agente{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 18px 4px;
+  background:var(--grafite);border:1px solid var(--rosa);border-radius:10px;padding:16px}
+.agente h2{margin:0 0 6px;color:var(--rosa)}
+.agente p{color:var(--muted);margin:0 0 12px;line-height:1.5}
+.agente-campos{display:flex;gap:12px;flex-wrap:wrap}
+.agente-resultado{margin-top:12px;line-height:1.65}
+.agente-resultado .eco{color:var(--verde);font-weight:800;font-size:18px}
+.abas{display:flex;gap:4px;padding:16px 18px 0;border-bottom:1px solid var(--borda);
+  flex-wrap:wrap}
+.abas button{background:transparent;border:0;color:var(--muted);cursor:pointer;
+  padding:9px 14px;font-size:14px;font-weight:600;border-bottom:2px solid transparent}
+.abas button.ativa{color:var(--texto);border-bottom-color:var(--rosa)}
+.painel{padding:16px 18px 24px}
+.cartao{background:var(--grafite);border:1px solid var(--borda);border-radius:10px;
+  padding:16px;overflow-x:auto}
+.cartao h3{margin:0 0 14px;font-size:12px;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--muted)}
+.vazio{border:1px dashed var(--rosa);border-radius:10px;padding:28px;
+  text-align:center;color:var(--muted);line-height:1.8;background:var(--grafite)}
+.vazio code{color:var(--salmao)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--salmao);font-size:11px;text-transform:uppercase;
+  letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--borda);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid #1e1e28;white-space:nowrap}
+tr:nth-child(even) td{background:#101018}
+td.num{color:#ffd9c9}
+td.bom{background:rgba(61,220,132,.13)!important}
+td.ruim{background:rgba(255,92,92,.13)!important}
+.legenda{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.6}
+footer{padding:0 18px 22px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.agente{grid-template-columns:1fr}input,select{min-width:140px}}

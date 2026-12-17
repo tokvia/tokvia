@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokvia — otimização de inferência</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <!-- Logo própria Tokvia: rota pixelada rosa -->
+    <svg class="logo" viewBox="0 0 40 40" aria-label="Tokvia" role="img">
+      <rect x="2"  y="30" width="7" height="7" fill="#ff4fa3"/>
+      <rect x="10" y="30" width="7" height="7" fill="#ff8fc0"/>
+      <rect x="10" y="22" width="7" height="7" fill="#ffb59d"/>
+      <rect x="18" y="22" width="7" height="7" fill="#ff4fa3"/>
+      <rect x="18" y="14" width="7" height="7" fill="#ffd9c9"/>
+      <rect x="26" y="14" width="7" height="7" fill="#ff8fc0"/>
+      <rect x="26" y="6"  width="7" height="7" fill="#ffffff"/>
+    </svg>
+    <span class="nome">Tokvia</span>
+    <span class="subtitulo">Benchmark de inferência — medições reais</span>
+  </div>
+  <div class="atualizado" id="atualizado">carregando…</div>
+</header>
+
+<section class="filtros">
+  <label>URL do endpoint
+    <input id="f-url" type="text" value="http://localhost:11434/v1" spellcheck="false">
+  </label>
+  <label>Modelo
+    <input id="f-model" type="text" value="llama3.1" spellcheck="false">
+  </label>
+  <label>Objetivo
+    <select id="f-objetivo">
+      <option value="custo">Custo (maior tok/s)</option>
+      <option value="velocidade">Velocidade (menor latência)</option>
+    </select>
+  </label>
+  <label>Concorrência (medir)
+    <input id="f-concurrency" type="number" value="1" min="1" max="64">
+  </label>
+  <button id="btn-medir" class="btn">Medir agora</button>
+  <button id="btn-atualizar" class="btn btn-fantasma">Atualizar painel</button>
+</section>
+
+<p id="mensagem" class="mensagem" hidden></p>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="agente">
+  <div class="agente-texto">
+    <h2>Agente Tokvia</h2>
+    <p>Testa as concorrências 1/4/8/16 no endpoint real, escolhe a melhor pelo
+       objetivo e registra antes/depois. A Tokvia cobra 20% da economia: sem economia, sem cobrança. Não reinicia o servidor do cliente.</p>
+    <div class="agente-campos">
+      <label>Custo do servidor (US$/hora)
+        <input id="f-custo" type="number" step="0.01" min="0" placeholder="ex.: 2.50">
+      </label>
+      <label>Tokens de saída por mês
+        <input id="f-tokens-mes" type="number" min="0" placeholder="ex.: 50000000">
+      </label>
+    </div>
+  </div>
+  <div class="agente-acao">
+    <button id="btn-aplicar" class="btn btn-grande">Aplicar melhor configuração</button>
+    <div id="agente-resultado" class="agente-resultado"></div>
+  </div>
+</section>
+
+<nav class="abas" id="abas">
+  <button data-aba="performance" class="ativa">Performance</button>
+  <button data-aba="throughput">Throughput vs Latency</button>
+  <button data-aba="trends">Trends</button>
+  <button data-aba="dados">Data &amp; Trace</button>
+  <button data-aba="accuracy">Accuracy</button>
+</nav>
+
+<main id="painel-aba" class="painel"></main>
+
+<footer>
+  Tokvia — números só de medições reais salvas no banco local. Sem medição, sem número inventado.
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.db
+tokvia-medicoes.json
+antes.json
+depois.json
+.env
+dados/
+aplicar.sh
+respostas-antes.json
+medicoes-reais.json
+comparacao-real.json
+ollama.log
+quati-ao-vivo.log
+preparar_relatorio.py
+*.log
