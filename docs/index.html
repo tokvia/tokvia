@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokvia — Otimização de Inferência de IA | LLM Inference Optimization</title>
+<meta name="description" content="Tokvia é o agente open source de otimização de inferência de IA: mede seu modelo LLM (Ollama, vLLM), aplica a melhor configuração e prova a economia em dólar. 20% da economia, sem economia sem cobrança.">
+<meta name="keywords" content="Tokvia, otimização de inferência, LLM inference optimization, GPU, Ollama, vLLM, benchmark, tokens por segundo, custo de IA, open source">
+<meta property="og:title" content="Tokvia — Otimização de Inferência de IA">
+<meta property="og:description" content="O agente que aplica a melhor configuração do seu modelo de IA e prova a economia em dólar. Open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jgabrielsilva573-lab.github.io/tokvia/">
+<link rel="canonical" href="https://jgabrielsilva573-lab.github.io/tokvia/">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0b0f;color:#f2f2f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+a{color:#ff7aa2}
+.top{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid #23232c;background:#101016;position:sticky;top:0}
+.logo{display:grid;grid-template-columns:repeat(4,7px);gap:2px}
+.logo i{width:7px;height:7px;background:#2a2a35;display:block}
+.logo i.on{background:#ff2e7e}.logo i.sal{background:#ff9e7a}
+.brand{font-weight:800;font-size:20px;letter-spacing:.5px}
+.brand span{color:#ff2e7e}
+.top nav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+.top nav a{color:#c9c9d4;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:44px 22px 70px}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.12;font-weight:850}
+h1 .pink{color:#ff2e7e}h1 .sal{color:#ff9e7a}
+.sub{color:#b9b9c7;font-size:18px;margin:18px 0 28px;max-width:720px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:44px}
+.btn{background:#ff2e7e;color:#fff;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px}
+.btn.alt{background:#1a1a23;color:#f2f2f5;border:1px solid #33333f}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:36px}
+.kpi{background:#14141c;border:1px solid #262633;border-radius:12px;padding:16px}
+.kpi b{font-size:26px;display:block;color:#ff9e7a}
+.kpi span{color:#a8a8b8;font-size:13px}
+.card{background:#12121a;border:1px solid #262633;border-radius:14px;padding:24px;margin-bottom:22px}
+.card h2{font-size:22px;margin-bottom:12px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;margin:10px 0;font-size:14px}
+.bar{height:20px;background:#1e1e28;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff2e7e,#ff9e7a)}
+.note{color:#9a9aab;font-size:13px;margin-top:12px}
+pre{background:#0d0d13;border:1px solid #262633;border-radius:10px;padding:16px;overflow:auto;font-size:14px;color:#ffd7e4}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.step{background:#14141c;border:1px solid #262633;border-radius:12px;padding:18px}
+.step b{color:#ff2e7e}
+footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1px solid #23232c}
+@media(max-width:640px){.bar-row{grid-template-columns:100px 1fr 84px}.top nav{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="sal"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="sal"></i><i></i><i></i><i></i></div>
+  <div class="brand">Tok<span>via</span></div>
+  <nav><a href="#como">Como funciona</a><a href="#medicao">Medição real</a><a href="#instalar">Instalar</a><a href="https://github.com/jgabrielsilva573-lab/tokvia">GitHub</a></nav>
+</header>
+<main class="wrap">
+  <h1>Seu modelo de IA, na <span class="pink">melhor configuração</span>. Economia provada em <span class="sal">dólar</span>.</h1>
+  <p class="sub">A Tokvia é o agente open source de otimização de inferência: ela mede seu LLM (Ollama, vLLM e qualquer endpoint compatível), testa configurações, aplica a melhor e mostra o antes/depois. <strong>20% da economia. Sem economia, sem cobrança.</strong></p>
+  <div class="cta">
+    <a class="btn" href="https://github.com/jgabrielsilva573-lab/tokvia">Ver no GitHub</a>
+    <a class="btn alt" href="#instalar">Instalar em 1 minuto</a>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi"><b>20%</b><span>da economia gerada, só se economizar</span></div>
+    <div class="kpi"><b>0</b><span>dependências: Python puro, sem pip install</span></div>
+    <div class="kpi"><b>38</b><span>testes automatizados passando</span></div>
+    <div class="kpi"><b>Apache 2.0</b><span>open source de verdade</span></div>
+  </section>
+
+  <section class="card" id="medicao">
+    <h2>Primeira medição real</h2>
+    <div class="bar-row"><span>Concorrência 1</span><div class="bar"><i style="width:100%"></i></div><span>20,68 tok/s</span></div>
+    <div class="bar-row"><span>Concorrência 2</span><div class="bar"><i style="width:97%"></i></div><span>20,12 tok/s</span></div>
+    <div class="bar-row"><span>Concorrência 4</span><div class="bar"><i style="width:97%"></i></div><span>20,13 tok/s</span></div>
+    <p class="note">Medição real em 17/12/2026: qwen2.5:0.5b via Ollama, CPU de 4 núcleos, sem GPU. Melhor configuração encontrada pelo agente: concorrência 1. Nessa máquina a economia foi US$ 0 — e a cobrança, US$ 0. A economia aparece em servidores com GPU e volume de tokens.</p>
+  </section>
+
+  <section class="card" id="como">
+    <h2>Como funciona</h2>
+    <div class="steps">
+      <div class="step"><b>1. Mede</b><p>Latência e tokens por segundo do seu modelo, do jeito que ele está hoje.</p></div>
+      <div class="step"><b>2. Testa e aplica</b><p>Compara configurações e gera a aplicação da melhor, com confirmação sua.</p></div>
+      <div class="step"><b>3. Prova</b><p>Relatório antes/depois em dólar por mês e por ano. Você paga 20% do que economizou.</p></div>
+    </div>
+  </section>
+
+  <section class="card" id="instalar">
+    <h2>Instalar</h2>
+    <pre>git clone https://github.com/jgabrielsilva573-lab/tokvia.git
+cd tokvia
+python3 tokvia.py demo
+python3 server.py   # painel em http://127.0.0.1:8765</pre>
+    <p class="note">Para medir um modelo real: <code>python3 tokvia.py medir --url http://localhost:11434/v1 --model llama3.1</code></p>
+  </section>
+</main>
+<footer>Tokvia — otimização de inferência de IA, open source. Feito no Brasil.</footer>
+</body>
+</html>
