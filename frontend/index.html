@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tokvia — otimização de inferência</title>
+<title>Tokvia — biblioteca de modelos otimizados e de treinamento</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
       <rect x="26" y="6"  width="7" height="7" fill="#ffffff"/>
     </svg>
     <span class="nome">Tokvia</span>
-    <span class="subtitulo">Benchmark de inferência — medições reais</span>
+    <span class="subtitulo">Biblioteca de modelos otimizados e de treinamento — medições reais</span>
   </div>
   <div class="atualizado" id="atualizado">carregando…</div>
 </header>
@@ -67,6 +67,43 @@
     <button id="btn-aplicar" class="btn btn-grande">Aplicar melhor configuração</button>
     <div id="agente-resultado" class="agente-resultado"></div>
   </div>
+</section>
+
+
+<section class="biblioteca" id="biblioteca">
+  <h2>Biblioteca de modelos otimizados</h2>
+  <p class="bib-explica"><strong>Kaggle</strong> mede e treina na GPU grátis ·
+     <strong>Tokvia</strong> otimiza, cataloga com número real e cobra 20% da economia ·
+     <strong>Replicate</strong> roda por API, pagando por segundo de GPU (repasse).
+     Modelo sem medição fica “aguardando GPU”: nenhum número inventado.</p>
+  <div class="bib-filtros">
+    <input id="bib-busca" type="search" placeholder="Buscar modelo, licença, tamanho…">
+    <select id="bib-status">
+      <option value="">Todos</option>
+      <option value="medido">Medidos</option>
+      <option value="aguardando_medicao_gpu">Aguardando GPU</option>
+    </select>
+    <select id="bib-ordem">
+      <option value="catalogo">Ordem do catálogo</option>
+      <option value="custo">Ranking por custo (1M tokens)</option>
+    </select>
+  </div>
+  <div class="bib-cards" id="bib-cards">carregando catálogo…</div>
+
+  <h2 class="treino-titulo">Treinamento de modelos</h2>
+  <p class="bib-explica">Receitas LoRA/QLoRA/fine-tuning para treinar no Kaggle.
+     O modelo treinado é medido pela Tokvia, entra no catálogo e pode rodar
+     no Replicate. Receita não promete resultado: nenhum treino feito ainda.</p>
+  <div class="bib-filtros">
+    <select id="treino-metodo">
+      <option value="">Todos os métodos</option>
+      <option value="lora">LoRA</option>
+      <option value="qlora">QLoRA</option>
+      <option value="fine-tuning">Fine-tuning</option>
+    </select>
+  </div>
+  <div class="bib-cards" id="treino-cards">carregando receitas…</div>
+  <p class="bib-limites" id="treino-limites"></p>
 </section>
 
 <section class="pagamentos" id="pagamentos">

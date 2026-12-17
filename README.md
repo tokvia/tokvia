@@ -1,13 +1,14 @@
 # Tokvia
 
-Otimização de inferência de IA **medindo de verdade**: a Tokvia testa um
-endpoint real, compara configurações, o agente escolhe a melhor e mostra a
-economia projetada em dólar a partir de números medidos.
+Biblioteca de **modelos otimizados** e de **treinamento** de IA, medindo
+de verdade. O **Kaggle** mede e treina na GPU grátis, a **Tokvia** otimiza,
+cataloga com número real e cobra 20% da economia, e o **Replicate** roda
+o modelo por API, pagando por segundo de GPU (repasse).
 
 Sem simulação. Se o endpoint não responde, ela mostra o erro — nenhum
 número é inventado. Sem medição salva, o painel fica vazio.
 
-Versão **0.4.0**.
+Versão **0.5.0**.
 
 ## Comece aqui: 1 comando, sem modelo real
 
@@ -49,12 +50,21 @@ tokvia/
 ├── server.py          servidor web (painel + API JSON)
 ├── backend/
 │   ├── db.py          banco SQLite (tokvia.db)
+│   ├── catalogo.py    biblioteca de modelos otimizados
+│   ├── treinamento.py receitas LoRA/QLoRA/fine-tuning
+│   ├── replicate.py   rodar modelo por API (paga por segundo)
 │   └── pagamentos.py  fatura dos 20% (Asaas/Mercado Pago/Stripe)
+├── dados/
+│   ├── catalogo.json      modelos medidos e aguardando GPU
+│   └── treinamento.json   receitas e conjuntos de dados
+├── kaggle/
+│   └── tokvia_kaggle.py   medir/treinar na GPU grátis do Kaggle
 ├── frontend/
 │   ├── index.html     painel benchmark
 │   ├── style.css      cores Tokvia (preto, rosa, salmão, laranja)
 │   └── app.js         lógica do painel (busca a API, desenha gráficos)
 ├── docs/
+│   ├── BIBLIOTECA.md  catálogo, Kaggle, treinamento e Replicate
 │   ├── ARQUITETURA.md como as peças se encaixam
 │   ├── PAGAMENTOS.md  como ativar Pix/boleto/cartão
 │   └── ROADMAP.md     próximos passos
@@ -177,6 +187,26 @@ python3 tokvia.py qualidade --antes-json respostas-antes.json \
   --depois-url http://localhost:8000/v1 --model llama3.1
 ```
 
+## Biblioteca de modelos e treinamento
+
+```bash
+# Catálogo: 1 modelo medido de verdade, os demais aguardando GPU
+python3 tokvia.py catalogo listar
+
+# Receitas de treinamento (LoRA/QLoRA/fine-tuning) para o Kaggle
+python3 tokvia.py treinar
+
+# Rodar no Replicate (sem REPLICATE_API_TOKEN, explica e não executa)
+python3 tokvia.py rodar --modelo meta/meta-llama-3.1-8b-instruct --prompt "oi"
+```
+
+Fluxo: **Kaggle treina** na GPU grátis → modelo treinado é **medido pela
+Tokvia** e entra no catálogo → **Replicate roda** por API → Tokvia cobra
+**20% da economia**. Número só entra no catálogo se foi medido; receita
+não promete resultado. Detalhes e limites honestos do Kaggle (cota
+semanal, sessão com tempo máximo) em `docs/BIBLIOTECA.md`.
+
+
 ## API JSON
 
 | Rota | O que faz |
@@ -186,6 +216,8 @@ python3 tokvia.py qualidade --antes-json respostas-antes.json \
 | `POST /api/comparar` | agente testa configurações e escolhe a melhor |
 | `GET /api/historico` | aplicações do agente |
 | `POST /api/relatorio` | economia em dólar (antes/depois) |
+| `GET /api/catalogo` | biblioteca de modelos otimizados |
+| `GET /api/treinamento` | receitas e conjuntos de dados |
 
 Exemplo:
 
@@ -227,6 +259,9 @@ teste em GPU nem em modelo real. Isso depende do servidor que você subir.
 - A guarda de qualidade é uma **checagem simples** de similaridade de
   texto em perguntas fixas — não é avaliação completa de qualidade.
 - Economia é **projeção** sobre tok/s medidos e custo/volume informados.
+- Catálogo: modelo sem medição fica "aguardando GPU", sem número.
+  Kaggle tem cota semanal e sessão com tempo máximo: serve para medir
+  e treinar modelo pequeno/médio, não para produção.
 - Tokens vêm do `usage` da resposta; se o endpoint não mandar, a Tokvia
   rotula como estimativa por caracteres. Nunca inventa número.
 
@@ -252,8 +287,7 @@ python3 tokvia.py fatura --economia-mensal 3000 --provedor asaas --metodo pix --
 
 ## Medição real registrada (2026-12-17)
 
-Primeira medição da Tokvia contra um **modelo real**, no computador do
-autor (Kali Linux, CPU de 4 núcleos, 3,6 GB de RAM, **sem GPU**), com
+Primeira medição da Tokvia contra um **modelo real**, num computador com Kali Linux ( CPU de 4 núcleos, 3,6 GB de RAM, **sem GPU**), com
 Ollama 0.40.23 e o modelo **qwen2.5:0.5b** (397 MB):
 
 | Concorrência | tok/s total | Latência média | p95 |

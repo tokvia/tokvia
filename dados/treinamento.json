@@ -1,0 +1,91 @@
+{
+  "descricao": "Biblioteca de treinamento Tokvia: receitas LoRA/QLoRA/fine-tuning e conjuntos de dados para treinar no Kaggle (GPU grátis), medir com a Tokvia e rodar no Replicate. Receita não promete resultado: só entra no catálogo depois de treino e medição reais.",
+  "fluxo": [
+    "1. Kaggle treina na GPU grátis (cota semanal, sessão com tempo máximo)",
+    "2. Modelo treinado é medido pela Tokvia e entra no catálogo com número real",
+    "3. Replicate roda por API, pagando por segundo de GPU (repasse)",
+    "4. Tokvia cobra 20% da economia. Sem economia, sem cobrança."
+  ],
+  "receitas": [
+    {
+      "slug": "lora-qwen-0.5b-instrucoes",
+      "nome": "LoRA rápido em modelo pequeno",
+      "metodo": "lora",
+      "modelo_base": "Qwen/Qwen2.5-0.5B",
+      "tarefa": "seguir instruções em português",
+      "epocas": 1,
+      "learning_rate": 0.0002,
+      "lora_r": 8,
+      "formato_dados": "JSONL com prompt/resposta",
+      "onde_rodar": "Kaggle, GPU grátis",
+      "status": "receita_pronta_sem_treino_ainda",
+      "nota": "Boa primeira receita: modelo pequeno cabe na GPU grátis. Nenhum treino feito ainda, nenhum número prometido."
+    },
+    {
+      "slug": "qlora-llama-8b-instrucoes",
+      "nome": "QLoRA em modelo 8B",
+      "metodo": "qlora",
+      "modelo_base": "meta-llama/Meta-Llama-3.1-8B",
+      "tarefa": "seguir instruções / domínio específico",
+      "epocas": 1,
+      "learning_rate": 0.0002,
+      "lora_r": 16,
+      "quantizacao": "4-bit (NF4)",
+      "formato_dados": "JSONL com prompt/resposta",
+      "onde_rodar": "Kaggle, GPU grátis",
+      "status": "receita_pronta_sem_treino_ainda",
+      "nota": "QLoRA reduz a memória para caber modelo 8B na GPU grátis. Exige aceitar a licença do modelo base. Nenhum treino feito ainda."
+    },
+    {
+      "slug": "lora-mistral-7b-suporte",
+      "nome": "LoRA para atendimento/suporte",
+      "metodo": "lora",
+      "modelo_base": "mistralai/Mistral-7B-v0.1",
+      "tarefa": "responder no tom e nas regras da empresa",
+      "epocas": 2,
+      "learning_rate": 0.0001,
+      "lora_r": 8,
+      "formato_dados": "JSONL com prompt/resposta (conversas reais anonimizadas)",
+      "onde_rodar": "Kaggle, GPU grátis",
+      "status": "receita_pronta_sem_treino_ainda",
+      "nota": "Dados de cliente precisam ser anonimizados antes do treino. Nenhum treino feito ainda."
+    },
+    {
+      "slug": "fine-tuning-phi3-mini",
+      "nome": "Fine-tuning completo em modelo mini",
+      "metodo": "fine-tuning",
+      "modelo_base": "microsoft/Phi-3-mini-4k-instruct",
+      "tarefa": "especializar modelo pequeno numa tarefa única",
+      "epocas": 1,
+      "learning_rate": 1e-05,
+      "formato_dados": "JSONL com prompt/resposta",
+      "onde_rodar": "Kaggle, GPU grátis",
+      "status": "receita_pronta_sem_treino_ainda",
+      "nota": "Fine-tuning completo gasta mais memória que LoRA; só em modelo pequeno na GPU grátis. Nenhum treino feito ainda."
+    }
+  ],
+  "conjuntos_dados": [
+    {
+      "slug": "instrucoes-pt-exemplo",
+      "nome": "Instruções em português (exemplo de formato)",
+      "formato": "JSONL prompt/resposta",
+      "origem": "arquivo do usuário",
+      "status": "formato_definido_sem_dataset_publicado",
+      "nota": "A Tokvia define o formato; o conteúdo vem de quem treina. Nenhum dataset é publicado sem licença clara."
+    },
+    {
+      "slug": "suporte-empresa",
+      "nome": "Conversas de suporte da empresa",
+      "formato": "JSONL prompt/resposta",
+      "origem": "dados do cliente, anonimizados",
+      "status": "formato_definido_sem_dataset_publicado",
+      "nota": "Anonimizar nome, documento e contato antes de treinar. Nunca subir dado pessoal para o Kaggle."
+    }
+  ],
+  "limites_kaggle": [
+    "Cota semanal de GPU: acabou, espera a semana virar",
+    "Sessão com tempo máximo: treino longo precisa salvar checkpoint",
+    "Disco e RAM limitados: modelo grande não cabe; LoRA/QLoRA em modelo pequeno/médio é o caminho",
+    "Kaggle é para medir e treinar, não para atender cliente em produção"
+  ]
+}

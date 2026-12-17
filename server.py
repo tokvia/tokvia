@@ -10,6 +10,8 @@ API:
     POST /api/medir               mede um endpoint real e salva
     POST /api/comparar            agente testa configurações e escolhe a melhor
     GET  /api/historico           aplicações do agente registradas
+    GET  /api/catalogo            biblioteca de modelos otimizados
+    GET  /api/treinamento         receitas e conjuntos de dados
     POST /api/relatorio           economia em dólar (antes/depois)
 
 A chave de API do endpoint medido vem só da variável de ambiente
@@ -31,7 +33,7 @@ sys.path.insert(0, str(RAIZ))
 
 import agent  # noqa: E402
 import tokvia  # noqa: E402
-from backend import db  # noqa: E402
+from backend import catalogo, db, treinamento  # noqa: E402
 
 FRONTEND = RAIZ / "frontend"
 ARQUIVOS_ESTATICOS = {
@@ -119,6 +121,13 @@ class HandlerTokvia(BaseHTTPRequestHandler):
         if rota.path == "/api/historico":
             aplicacoes = db.listar_aplicacoes(self.server.db_path)
             return self._json(200, {"ok": True, "aplicacoes": aplicacoes})
+        if rota.path == "/api/catalogo":
+            dados = catalogo.carregar()
+            return self._json(200, {"ok": True, "catalogo": dados,
+                                    "resumo": catalogo.resumo(dados)})
+        if rota.path == "/api/treinamento":
+            return self._json(200, {"ok": True,
+                                    "treinamento": treinamento.carregar()})
         if rota.path == "/api/saude":
             return self._json(200, {"ok": True, "servico": "tokvia",
                                     "versao": tokvia.VERSAO})

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tokvia — Otimização de Inferência de IA | LLM Inference Optimization</title>
-<meta name="description" content="Tokvia é o agente open source de otimização de inferência de IA: mede seu modelo LLM (Ollama, vLLM), aplica a melhor configuração e prova a economia em dólar. 20% da economia, sem economia sem cobrança.">
-<meta name="keywords" content="Tokvia, otimização de inferência, LLM inference optimization, GPU, Ollama, vLLM, benchmark, tokens por segundo, custo de IA, open source">
-<meta property="og:title" content="Tokvia — Otimização de Inferência de IA">
+<title>Tokvia — Biblioteca de Modelos Otimizados e de Treinamento de IA</title>
+<meta name="description" content="Tokvia é a biblioteca open source de modelos otimizados e de treinamento de IA: Kaggle mede e treina na GPU grátis, Replicate roda por API, Tokvia otimiza e cobra 20% da economia.">
+<meta name="keywords" content="Tokvia, biblioteca de modelos, treinamento LoRA QLoRA fine-tuning, Kaggle, Replicate, otimização de inferência, GPU, Ollama, vLLM, benchmark, open source">
+<meta property="og:title" content="Tokvia — Biblioteca de Modelos Otimizados e de Treinamento">
 <meta property="og:description" content="O agente que aplica a melhor configuração do seu modelo de IA e prova a economia em dólar. Open source.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tokvia.github.io/tokvia/">
@@ -52,6 +52,18 @@ pre{background:#0d0d13;border:1px solid #262633;border-radius:10px;padding:16px;
 .calc .saida span{color:#a8a8b8;font-size:13px;display:block}
 .calc .saida strong{font-size:24px;color:#ff7aa2}
 .calc .saida strong.liquido{color:#3ddc84}
+.bib-filtros{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 12px}
+.bib-filtros input,.bib-filtros select{background:#0d0d13;color:#f2f2f5;border:1px solid #33333f;border-radius:8px;padding:11px;font-size:15px}
+.bib-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.bib-card{background:#14141c;border:1px solid #262633;border-radius:12px;padding:16px}
+.bib-card.medido{border-color:#3ddc84}
+.bib-selo{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;margin-bottom:8px}
+.bib-selo.medido{background:rgba(61,220,132,.15);color:#3ddc84}
+.bib-selo.aguardando{background:rgba(255,138,61,.15);color:#ff8a3d}
+.nome-modelo{font-weight:800;font-size:16px}
+.meta{color:#a8a8b8;font-size:12px;margin:4px 0 8px;line-height:1.5}
+.numero{color:#ff9e7a;font-weight:800;font-size:22px}
+.nota{color:#9a9aab;font-size:12px;line-height:1.5;margin-top:8px}
 footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1px solid #23232c}
 @media(max-width:640px){.bar-row{grid-template-columns:100px 1fr 84px}.top nav{display:none}}
 </style>
@@ -60,11 +72,11 @@ footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1p
 <header class="top">
   <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="sal"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="sal"></i><i></i><i></i><i></i></div>
   <div class="brand">Tok<span>via</span></div>
-  <nav><a href="#como">Como funciona</a><a href="#medicao">Medição real</a><a href="#pagamentos">Pagamentos</a><a href="#instalar">Instalar</a><a href="https://github.com/tokvia/tokvia">GitHub</a></nav>
+  <nav><a href="#biblioteca">Biblioteca</a><a href="#treinamento">Treinamento</a><a href="#como">Como funciona</a><a href="#medicao">Medição real</a><a href="#pagamentos">Pagamentos</a><a href="#instalar">Instalar</a><a href="https://github.com/tokvia/tokvia">GitHub</a></nav>
 </header>
 <main class="wrap">
-  <h1>Seu modelo de IA, na <span class="pink">melhor configuração</span>. Economia provada em <span class="sal">dólar</span>.</h1>
-  <p class="sub">A Tokvia é o agente open source de otimização de inferência: ela mede seu LLM (Ollama, vLLM e qualquer endpoint compatível), testa configurações, aplica a melhor e mostra o antes/depois. <strong>20% da economia. Sem economia, sem cobrança.</strong></p>
+  <h1>Biblioteca de modelos <span class="pink">otimizados</span> e de <span class="sal">treinamento</span> de IA.</h1>
+  <p class="sub">A Tokvia cataloga modelos com velocidade e custo medidos de verdade e receitas de treinamento prontas: o Kaggle mede e treina na GPU grátis, o Replicate roda por API e o agente Tokvia aplica a melhor configuração. <strong>20% da economia. Sem economia, sem cobrança.</strong></p>
   <div class="cta">
     <a class="btn" href="https://github.com/tokvia/tokvia">Ver no GitHub</a>
     <a class="btn alt" href="#instalar">Instalar em 1 minuto</a>
@@ -73,8 +85,44 @@ footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1p
   <section class="kpis">
     <div class="kpi"><b>20%</b><span>da economia gerada, só se economizar</span></div>
     <div class="kpi"><b>0</b><span>dependências: Python puro, sem pip install</span></div>
-    <div class="kpi"><b>54</b><span>testes automatizados passando</span></div>
+    <div class="kpi"><b>66</b><span>testes automatizados passando</span></div>
     <div class="kpi"><b>Apache 2.0</b><span>open source de verdade</span></div>
+  </section>
+
+
+  <section class="card" id="biblioteca">
+    <h2>Biblioteca de modelos otimizados</h2>
+    <p><strong>Kaggle</strong> mede e treina na GPU grátis · <strong>Tokvia</strong> otimiza,
+       cataloga com número real e cobra 20% da economia · <strong>Replicate</strong> roda
+       por API, pagando por segundo de GPU (repasse). Modelo sem medição fica
+       “aguardando GPU”: nenhum número inventado. Ranking por custo aparece quando
+       houver medição com custo/hora informado.</p>
+    <div class="bib-filtros">
+      <input id="bib-busca" type="search" placeholder="Buscar modelo, licença, tamanho…">
+      <select id="bib-status"><option value="">Todos</option>
+        <option value="medido">Medidos</option>
+        <option value="aguardando_medicao_gpu">Aguardando GPU</option></select>
+    </div>
+    <div class="bib-cards" id="bib-cards">
+      <div class="bib-card medido" data-status="medido" data-busca="qwen2.5:0.5b apache-2.0 0.5b parâmetros"><span class="bib-selo medido">MEDIDO</span><div class="nome-modelo">qwen2.5:0.5b</div><div class="meta">0.5B parâmetros · Apache-2.0</div><div class="numero">20.68 tok/s</div><div class="meta">latência média 4.54s · fonte: local · CPU 4 núcleos, 3,6 GB RAM, sem GPU · 2026-12-17</div><div class="nota">Primeira medição real da Tokvia, em CPU. Custo por 1M tokens não calculado: custo/hora dessa máquina não foi informado. Medição em GPU (Kaggle) ainda pendente.</div></div><div class="bib-card" data-status="aguardando_medicao_gpu" data-busca="llama3.1:8b llama community license 8b parâmetros"><span class="bib-selo aguardando">AGUARDANDO GPU</span><div class="nome-modelo">llama3.1:8b</div><div class="meta">8B parâmetros · Llama Community License</div><div class="meta">Sem medição ainda. Nenhum número inventado.</div><div class="nota">Aguardando medição em GPU no Kaggle. Nenhum número ainda.</div></div><div class="bib-card" data-status="aguardando_medicao_gpu" data-busca="qwen2.5:7b apache-2.0 7b parâmetros"><span class="bib-selo aguardando">AGUARDANDO GPU</span><div class="nome-modelo">qwen2.5:7b</div><div class="meta">7B parâmetros · Apache-2.0</div><div class="meta">Sem medição ainda. Nenhum número inventado.</div><div class="nota">Aguardando medição em GPU no Kaggle. Nenhum número ainda.</div></div><div class="bib-card" data-status="aguardando_medicao_gpu" data-busca="mistral:7b apache-2.0 7b parâmetros"><span class="bib-selo aguardando">AGUARDANDO GPU</span><div class="nome-modelo">mistral:7b</div><div class="meta">7B parâmetros · Apache-2.0</div><div class="meta">Sem medição ainda. Nenhum número inventado.</div><div class="nota">Aguardando medição em GPU no Kaggle. Nenhum número ainda.</div></div><div class="bib-card" data-status="aguardando_medicao_gpu" data-busca="phi3:mini mit 3.8b parâmetros"><span class="bib-selo aguardando">AGUARDANDO GPU</span><div class="nome-modelo">phi3:mini</div><div class="meta">3.8B parâmetros · MIT</div><div class="meta">Sem medição ainda. Nenhum número inventado.</div><div class="nota">Aguardando medição em GPU no Kaggle. Nenhum número ainda.</div></div><div class="bib-card" data-status="aguardando_medicao_gpu" data-busca="gemma2:9b gemma terms of use 9b parâmetros"><span class="bib-selo aguardando">AGUARDANDO GPU</span><div class="nome-modelo">gemma2:9b</div><div class="meta">9B parâmetros · Gemma Terms of Use</div><div class="meta">Sem medição ainda. Nenhum número inventado.</div><div class="nota">Aguardando medição em GPU no Kaggle. Nenhum número ainda.</div></div>
+    </div>
+  </section>
+
+  <section class="card" id="treinamento">
+    <h2>Treinamento de modelos</h2>
+    <p>Receitas LoRA/QLoRA/fine-tuning e conjuntos de dados para treinar no Kaggle.
+       Fluxo: <strong>Kaggle treina</strong> na GPU grátis → modelo treinado é
+       <strong>medido pela Tokvia</strong> e entra no catálogo → <strong>Replicate roda</strong>
+       por API. Receita não promete resultado: nenhum treino feito ainda.</p>
+    <div class="bib-filtros">
+      <select id="treino-metodo"><option value="">Todos os métodos</option>
+        <option value="lora">LoRA</option><option value="qlora">QLoRA</option>
+        <option value="fine-tuning">Fine-tuning</option></select>
+    </div>
+    <div class="bib-cards" id="treino-cards">
+      <div class="bib-card" data-metodo="lora"><span class="bib-selo aguardando">LORA</span><div class="nome-modelo">LoRA rápido em modelo pequeno</div><div class="meta">base Qwen/Qwen2.5-0.5B · seguir instruções em português<br>dados: JSONL com prompt/resposta · Kaggle, GPU grátis</div><div class="nota">Boa primeira receita: modelo pequeno cabe na GPU grátis. Nenhum treino feito ainda, nenhum número prometido.</div></div><div class="bib-card" data-metodo="qlora"><span class="bib-selo aguardando">QLORA</span><div class="nome-modelo">QLoRA em modelo 8B</div><div class="meta">base meta-llama/Meta-Llama-3.1-8B · seguir instruções / domínio específico<br>dados: JSONL com prompt/resposta · Kaggle, GPU grátis</div><div class="nota">QLoRA reduz a memória para caber modelo 8B na GPU grátis. Exige aceitar a licença do modelo base. Nenhum treino feito ainda.</div></div><div class="bib-card" data-metodo="lora"><span class="bib-selo aguardando">LORA</span><div class="nome-modelo">LoRA para atendimento/suporte</div><div class="meta">base mistralai/Mistral-7B-v0.1 · responder no tom e nas regras da empresa<br>dados: JSONL com prompt/resposta (conversas reais anonimizadas) · Kaggle, GPU grátis</div><div class="nota">Dados de cliente precisam ser anonimizados antes do treino. Nenhum treino feito ainda.</div></div><div class="bib-card" data-metodo="fine-tuning"><span class="bib-selo aguardando">FINE-TUNING</span><div class="nome-modelo">Fine-tuning completo em modelo mini</div><div class="meta">base microsoft/Phi-3-mini-4k-instruct · especializar modelo pequeno numa tarefa única<br>dados: JSONL com prompt/resposta · Kaggle, GPU grátis</div><div class="nota">Fine-tuning completo gasta mais memória que LoRA; só em modelo pequeno na GPU grátis. Nenhum treino feito ainda.</div></div>
+    </div>
+    <p class="note">Limites honestos do Kaggle: Cota semanal de GPU: acabou, espera a semana virar · Sessão com tempo máximo: treino longo precisa salvar checkpoint · Disco e RAM limitados: modelo grande não cabe; LoRA/QLoRA em modelo pequeno/médio é o caminho · Kaggle é para medir e treinar, não para atender cliente em produção</p>
   </section>
 
   <section class="card" id="medicao">
@@ -120,7 +168,7 @@ python3 server.py   # painel em http://127.0.0.1:8765</pre>
     <p class="note">Para medir um modelo real: <code>python3 tokvia.py medir --url http://localhost:11434/v1 --model llama3.1</code></p>
   </section>
 </main>
-<footer>Tokvia — otimização de inferência de IA, open source. Feito no Brasil.</footer>
+<footer>Tokvia — biblioteca de modelos otimizados e de treinamento de IA, open source. Feito no Brasil.</footer>
 <script>
 (function () {
   var entrada = document.getElementById("p-economia");
@@ -134,6 +182,26 @@ python3 server.py   # painel em http://127.0.0.1:8765</pre>
   };
   entrada.addEventListener("input", atualizar);
   atualizar();
+})();
+(function () {
+  var busca = document.getElementById("bib-busca");
+  var status = document.getElementById("bib-status");
+  var filtrar = function () {
+    var termo = (busca.value || "").toLowerCase();
+    document.querySelectorAll("#bib-cards .bib-card").forEach(function (c) {
+      var ok = (!status.value || c.dataset.status === status.value) &&
+        (!termo || c.dataset.busca.includes(termo));
+      c.style.display = ok ? "" : "none";
+    });
+  };
+  busca.addEventListener("input", filtrar);
+  status.addEventListener("input", filtrar);
+  var metodo = document.getElementById("treino-metodo");
+  metodo.addEventListener("input", function () {
+    document.querySelectorAll("#treino-cards .bib-card").forEach(function (c) {
+      c.style.display = (!metodo.value || c.dataset.metodo === metodo.value) ? "" : "none";
+    });
+  });
 })();
 </script>
 </body>

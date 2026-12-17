@@ -5,7 +5,7 @@ tokvia-medicoes.json
 antes.json
 depois.json
 .env
-dados/
+dados/*
 aplicar.sh
 respostas-antes.json
 medicoes-reais.json
@@ -14,3 +14,7 @@ ollama.log
 quati-ao-vivo.log
 preparar_relatorio.py
 *.log
+
+# catálogo e receitas da biblioteca são públicos
+!dados/catalogo.json
+!dados/treinamento.json

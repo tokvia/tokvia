@@ -86,3 +86,22 @@ td.ruim{background:rgba(255,92,92,.13)!important}
 .legenda{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.6}
 footer{padding:0 18px 22px;color:var(--muted);font-size:12px}
 @media(max-width:760px){.agente,.pagamentos{grid-template-columns:1fr}input,select{min-width:140px}}
+
+.biblioteca{margin:16px 18px 4px;background:var(--grafite);border:1px solid var(--rosa);
+  border-radius:10px;padding:16px}
+.biblioteca h2{margin:0 0 6px;color:var(--rosa)}
+.biblioteca .treino-titulo{margin-top:22px;color:var(--salmao)}
+.bib-explica{color:var(--muted);margin:0 0 12px;line-height:1.5}
+.bib-filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bib-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.bib-card{background:var(--grafite2);border:1px solid var(--borda);border-radius:10px;padding:14px}
+.bib-card.medido{border-color:var(--verde)}
+.bib-card .nome-modelo{font-weight:800;font-size:16px}
+.bib-card .meta{color:var(--muted);font-size:12px;margin:4px 0 8px}
+.bib-card .numero{color:var(--salmao);font-weight:800;font-size:20px}
+.bib-card .nota{color:var(--muted);font-size:12px;line-height:1.5;margin-top:8px}
+.bib-selo{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;
+  padding:2px 9px;margin-bottom:8px}
+.bib-selo.medido{background:rgba(61,220,132,.15);color:var(--verde)}
+.bib-selo.aguardando{background:rgba(255,138,61,.15);color:var(--laranja)}
+.bib-limites{color:var(--muted);font-size:12px;line-height:1.6;margin:12px 0 0}

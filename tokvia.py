@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Tokvia — otimização de inferência de IA, medindo de verdade.
+"""Tokvia — biblioteca de modelos otimizados e de treinamento de IA.
+
+Catálogo de modelos medidos de verdade, receitas de treinamento
+(LoRA/QLoRA) para a GPU grátis do Kaggle, execução por API no
+Replicate e o núcleo otimizador: mede, compara configurações e
+cobra 20% da economia. Sem economia, sem cobrança.
 
 Mede um endpoint real compatível com a API da OpenAI (vLLM, Ollama via /v1,
 llama.cpp server, LM Studio), compara configurações de requisição e calcula
@@ -31,7 +36,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSAO = "0.4.0"
+VERSAO = "0.5.0"
 # Modelo de receita Tokvia: 20% da economia. Sem economia, sem cobrança.
 TAXA_COBRANCA_PADRAO = 0.20
 PROMPT_PADRAO = "Explique em duas frases o que é inferência de IA."
@@ -1111,6 +1116,109 @@ def cmd_fatura(args) -> int:
     return 0 if resultado["simulacao"] else 2
 
 
+
+def cmd_catalogo(args) -> int:
+    """Biblioteca de modelos otimizados: listar e importar medição real."""
+    from backend import catalogo as cat
+
+    caminho = args.catalogo or str(cat.CAMINHO_PADRAO)
+    dados = cat.carregar(caminho)
+    if args.acao == "importar":
+        if not args.arquivo:
+            raise ValueError("Informe o arquivo: tokvia.py catalogo importar resultado.json")
+        resultado = json.loads(Path(args.arquivo).read_text(encoding="utf-8"))
+        entrada = cat.importar_resultado(dados, resultado)
+        cat.salvar(dados, caminho)
+        print(f"Importado no catálogo: {entrada['modelo']} — "
+              f"{entrada['tok_s_medido']} tok/s medidos "
+              f"(fonte: {entrada['fonte_medicao']}, "
+              f"hardware: {entrada.get('hardware') or 'não informado'})")
+        if entrada.get("custo_1m_tokens_usd") is not None:
+            print(f"Custo estimado: US$ {entrada['custo_1m_tokens_usd']:.4f} "
+                  "por 1M tokens de saída")
+        else:
+            print("Custo por 1M tokens: não calculado "
+                  "(custo/hora da GPU não informado na medição)")
+        return 0
+    modelos = cat.buscar(dados, termo=args.busca or "", status=args.status)
+    print("Biblioteca Tokvia de modelos otimizados")
+    print("Kaggle mede/treina na GPU grátis · Replicate roda por API · "
+          "Tokvia otimiza e cobra 20% da economia\n")
+    for m in modelos:
+        if m.get("status") == cat.STATUS_MEDIDO:
+            custo = (f"US$ {m['custo_1m_tokens_usd']:.4f}/1M tokens"
+                     if m.get("custo_1m_tokens_usd") is not None
+                     else "custo/1M não calculado (sem custo/hora)")
+            print(f"[MEDIDO] {m['modelo']} ({m.get('tamanho') or '?'}, "
+                  f"{m.get('licenca') or 'licença?'}) — "
+                  f"{m['tok_s_medido']} tok/s, latência média "
+                  f"{m.get('latencia_media_s')}s, {custo}")
+            print(f"         fonte: {m.get('fonte_medicao')} · "
+                  f"{m.get('hardware') or ''} · {m.get('medido_em') or ''}")
+        else:
+            print(f"[AGUARDANDO GPU] {m['modelo']} "
+                  f"({m.get('tamanho') or '?'}, {m.get('licenca') or 'licença?'}) "
+                  "— sem medição ainda, nenhum número inventado")
+    resumo = cat.resumo(dados)
+    print(f"\nTotal: {resumo['total']} modelos · {resumo['medidos']} medido(s) · "
+          f"{resumo['aguardando_medicao_gpu']} aguardando medição em GPU")
+    if resumo["ranking_custo"]:
+        print("Ranking por custo (mais barato primeiro): "
+              + ", ".join(resumo["ranking_custo"]))
+    return 0
+
+
+def cmd_treinar(args) -> int:
+    """Biblioteca de treinamento: receitas LoRA/QLoRA/fine-tuning."""
+    from backend import treinamento
+
+    dados = treinamento.carregar()
+    receitas = treinamento.buscar_receitas(dados, metodo=args.metodo,
+                                           termo=args.busca or "")
+    print("Biblioteca de treinamento Tokvia")
+    print("Fluxo: Kaggle treina na GPU grátis -> Tokvia mede e cataloga "
+          "-> Replicate roda por API -> 20% da economia\n")
+    for r in receitas:
+        print(f"[{r['metodo'].upper()}] {r['nome']} — base {r['modelo_base']}")
+        print(f"         tarefa: {r['tarefa']} · dados: {r['formato_dados']}")
+        print(f"         status: {r['status']} · {r['nota']}")
+        print(f"         no Kaggle: {treinamento.comando_kaggle(r)}")
+    print("\nConjuntos de dados (formato definido, conteúdo é de quem treina):")
+    for d in dados["conjuntos_dados"]:
+        print(f"- {d['nome']}: {d['formato']} · {d['nota']}")
+    print("\nLimites honestos do Kaggle:")
+    for limite in dados["limites_kaggle"]:
+        print(f"- {limite}")
+    return 0
+
+
+def cmd_rodar(args) -> int:
+    """Roda modelo no Replicate (paga por segundo de GPU, repasse)."""
+    from backend import replicate
+
+    if not replicate.chave_configurada():
+        print("Replicate ainda não ativado: nada foi executado.")
+        print(f"Para ativar: crie a conta no Replicate, pegue o token e rode")
+        print(f"  export {replicate.ENV_CHAVE}=seu-token")
+        print("Nunca cole o token em chat nem no código. "
+              "O Replicate cobra por segundo de GPU do modelo (repasse); "
+              "a Tokvia cobra 20% da economia da otimização.")
+        return 0
+    resultado = replicate.rodar(args.modelo, args.prompt,
+                                max_tokens=args.max_tokens)
+    if not resultado.get("executado"):
+        print(resultado.get("motivo", "Não executado."))
+        return 0
+    print(f"Status: {resultado.get('status')} · "
+          f"tempo: {resultado.get('tempo_s')}s")
+    if resultado.get("saida"):
+        print("\n" + str(resultado["saida"]))
+    if resultado.get("erro") or resultado.get("motivo"):
+        print(resultado.get("erro") or resultado.get("motivo"))
+    print("\n" + resultado.get("nota_custo", ""))
+    return 0 if resultado.get("status") == "succeeded" else 2
+
+
 # --------------------------------------------------------------------------
 # CLI
 # --------------------------------------------------------------------------
@@ -1254,6 +1362,37 @@ def main(argv: list[str] | None = None) -> int:
                    help="Envia a cobrança de verdade (exige chave no ambiente "
                         "e digitar COBRAR)")
     p.set_defaults(func=cmd_fatura)
+
+    p = sub.add_parser(
+        "catalogo",
+        help="Biblioteca de modelos otimizados (listar/importar medição real)")
+    p.add_argument("acao", choices=["listar", "importar"])
+    p.add_argument("arquivo", nargs="?", default=None,
+                   help="resultado.json da medição (só em 'importar')")
+    p.add_argument("--busca", default=None, help="Filtrar por texto")
+    p.add_argument("--status", choices=["medido", "aguardando_medicao_gpu"],
+                   default=None)
+    p.add_argument("--catalogo", default=None,
+                   help="Caminho do catalogo.json (padrão: dados/catalogo.json)")
+    p.set_defaults(func=cmd_catalogo)
+
+    p = sub.add_parser(
+        "treinar",
+        help="Biblioteca de treinamento: receitas LoRA/QLoRA para o Kaggle")
+    p.add_argument("--metodo", choices=["lora", "qlora", "fine-tuning"],
+                   default=None)
+    p.add_argument("--busca", default=None, help="Filtrar por texto")
+    p.set_defaults(func=cmd_treinar)
+
+    p = sub.add_parser(
+        "rodar",
+        help="Roda modelo no Replicate por API (paga por segundo de GPU; "
+             "sem REPLICATE_API_TOKEN não executa nada)")
+    p.add_argument("--modelo", required=True,
+                   help="Slug no Replicate, ex.: meta/meta-llama-3.1-8b-instruct")
+    p.add_argument("--prompt", required=True)
+    p.add_argument("--max-tokens", type=int, default=512)
+    p.set_defaults(func=cmd_rodar)
 
     args = parser.parse_args(argv)
     try:

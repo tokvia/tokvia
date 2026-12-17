@@ -282,3 +282,70 @@ $("btn-aplicar").addEventListener("click", (e) =>
 })();
 
 carregar().catch((erro) => mensagem(String(erro.message || erro)));
+
+// Biblioteca de modelos otimizados + treinamento (dados reais do catálogo).
+const bib = { modelos: [], receitas: [], limites: [] };
+
+function bibCard(m) {
+  const medido = m.status === "medido";
+  const custo = m.custo_1m_tokens_usd !== null && m.custo_1m_tokens_usd !== undefined
+    ? `US$ ${m.custo_1m_tokens_usd}/1M tokens`
+    : "custo/1M não calculado (sem custo/hora)";
+  return `<div class="bib-card${medido ? " medido" : ""}">
+    <span class="bib-selo ${medido ? "medido" : "aguardando"}">${medido ? "MEDIDO" : "AGUARDANDO GPU"}</span>
+    <div class="nome-modelo">${esc(m.modelo)}</div>
+    <div class="meta">${esc(m.tamanho)} · ${esc(m.licenca)}</div>
+    ${medido
+      ? `<div class="numero">${esc(m.tok_s_medido)} tok/s</div>
+         <div class="meta">latência média ${esc(m.latencia_media_s)}s · ${custo}<br>
+         fonte: ${esc(m.fonte_medicao)} · ${esc(m.hardware)} · ${esc(m.medido_em)}</div>`
+      : `<div class="meta">Sem medição ainda. Nenhum número inventado.</div>`}
+    <div class="nota">${esc(m.nota)}</div>
+  </div>`;
+}
+
+function renderBiblioteca() {
+  const termo = ($("bib-busca").value || "").toLowerCase();
+  const status = $("bib-status").value;
+  let modelos = bib.modelos.filter((m) =>
+    (!status || m.status === status) &&
+    (!termo || JSON.stringify(m).toLowerCase().includes(termo)));
+  if ($("bib-ordem").value === "custo") {
+    modelos = [...modelos].sort((a, b) =>
+      (a.custo_1m_tokens_usd ?? Infinity) - (b.custo_1m_tokens_usd ?? Infinity));
+  }
+  $("bib-cards").innerHTML = modelos.length
+    ? modelos.map(bibCard).join("")
+    : `<div class="vazio">Nenhum modelo com esse filtro.</div>`;
+}
+
+function renderTreinamento() {
+  const metodo = $("treino-metodo").value;
+  const receitas = bib.receitas.filter((r) => !metodo || r.metodo === metodo);
+  $("treino-cards").innerHTML = receitas.map((r) => `
+    <div class="bib-card">
+      <span class="bib-selo aguardando">${esc(r.metodo.toUpperCase())}</span>
+      <div class="nome-modelo">${esc(r.nome)}</div>
+      <div class="meta">base ${esc(r.modelo_base)} · ${esc(r.tarefa)}<br>
+      dados: ${esc(r.formato_dados)} · ${esc(r.onde_rodar)}</div>
+      <div class="nota">${esc(r.nota)}</div>
+    </div>`).join("") || `<div class="vazio">Nenhuma receita com esse método.</div>`;
+  $("treino-limites").textContent =
+    "Limites honestos do Kaggle: " + bib.limites.join(" · ");
+}
+
+async function carregarBiblioteca() {
+  const [c, t] = await Promise.all([api("/api/catalogo"), api("/api/treinamento")]);
+  bib.modelos = c.catalogo.modelos || [];
+  bib.receitas = t.treinamento.receitas || [];
+  bib.limites = t.treinamento.limites_kaggle || [];
+  renderBiblioteca();
+  renderTreinamento();
+}
+
+["bib-busca", "bib-status", "bib-ordem"].forEach((id) =>
+  $(id).addEventListener("input", renderBiblioteca));
+$("treino-metodo").addEventListener("input", renderTreinamento);
+carregarBiblioteca().catch((erro) => {
+  $("bib-cards").textContent = "Catálogo indisponível: " + (erro.message || erro);
+});
