@@ -44,6 +44,14 @@ pre{background:#0d0d13;border:1px solid #262633;border-radius:10px;padding:16px;
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .step{background:#14141c;border:1px solid #262633;border-radius:12px;padding:18px}
 .step b{color:#ff2e7e}
+.metodos{margin:10px 0 0 18px;line-height:1.8;color:#d8d8e2}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.calc label{display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#ff9e7a}
+.calc input{background:#0d0d13;color:#f2f2f5;border:1px solid #33333f;border-radius:8px;padding:11px;font-size:16px}
+.calc .saida{background:#14141c;border:1px solid #262633;border-radius:10px;padding:14px}
+.calc .saida span{color:#a8a8b8;font-size:13px;display:block}
+.calc .saida strong{font-size:24px;color:#ff7aa2}
+.calc .saida strong.liquido{color:#3ddc84}
 footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1px solid #23232c}
 @media(max-width:640px){.bar-row{grid-template-columns:100px 1fr 84px}.top nav{display:none}}
 </style>
@@ -52,7 +60,7 @@ footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1p
 <header class="top">
   <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="sal"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="sal"></i><i></i><i></i><i></i></div>
   <div class="brand">Tok<span>via</span></div>
-  <nav><a href="#como">Como funciona</a><a href="#medicao">Medição real</a><a href="#instalar">Instalar</a><a href="https://github.com/tokvia/tokvia">GitHub</a></nav>
+  <nav><a href="#como">Como funciona</a><a href="#medicao">Medição real</a><a href="#pagamentos">Pagamentos</a><a href="#instalar">Instalar</a><a href="https://github.com/tokvia/tokvia">GitHub</a></nav>
 </header>
 <main class="wrap">
   <h1>Seu modelo de IA, na <span class="pink">melhor configuração</span>. Economia provada em <span class="sal">dólar</span>.</h1>
@@ -65,7 +73,7 @@ footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1p
   <section class="kpis">
     <div class="kpi"><b>20%</b><span>da economia gerada, só se economizar</span></div>
     <div class="kpi"><b>0</b><span>dependências: Python puro, sem pip install</span></div>
-    <div class="kpi"><b>38</b><span>testes automatizados passando</span></div>
+    <div class="kpi"><b>54</b><span>testes automatizados passando</span></div>
     <div class="kpi"><b>Apache 2.0</b><span>open source de verdade</span></div>
   </section>
 
@@ -86,6 +94,23 @@ footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1p
     </div>
   </section>
 
+  <section class="card" id="pagamentos">
+    <h2>Pagamentos</h2>
+    <p>Você paga <strong>20% da economia</strong> medida no mês, em fatura mensal. Sem economia, sem cobrança.</p>
+    <ul class="metodos">
+      <li><strong>Brasil:</strong> Pix, boleto ou cartão (Asaas ou Mercado Pago)</li>
+      <li><strong>Internacional:</strong> cartão ou transferência (Stripe)</li>
+    </ul>
+    <div class="calc">
+      <label>Economia mensal (US$)
+        <input id="p-economia" type="number" min="0" step="0.01" value="3000">
+      </label>
+      <div class="saida"><span>Tokvia cobra (20%)</span><strong id="p-cobranca">US$ 600,00</strong></div>
+      <div class="saida"><span>Você fica com (80%)</span><strong id="p-liquido" class="liquido">US$ 2.400,00</strong></div>
+    </div>
+    <p class="note">Pagamento ainda não ativado: calculadora e métodos são simulação, nenhuma cobrança real é feita por esta página. A fatura é gerada pelo comando <code>python3 tokvia.py fatura</code> quando houver provedor conectado.</p>
+  </section>
+
   <section class="card" id="instalar">
     <h2>Instalar</h2>
     <pre>git clone https://github.com/tokvia/tokvia.git
@@ -96,5 +121,20 @@ python3 server.py   # painel em http://127.0.0.1:8765</pre>
   </section>
 </main>
 <footer>Tokvia — otimização de inferência de IA, open source. Feito no Brasil.</footer>
+<script>
+(function () {
+  var entrada = document.getElementById("p-economia");
+  var fmt = function (v) {
+    return v.toLocaleString("pt-BR", { style: "currency", currency: "USD" });
+  };
+  var atualizar = function () {
+    var economia = Math.max(0, Number(entrada.value) || 0);
+    document.getElementById("p-cobranca").textContent = fmt(economia * 0.20);
+    document.getElementById("p-liquido").textContent = fmt(economia * 0.80);
+  };
+  entrada.addEventListener("input", atualizar);
+  atualizar();
+})();
+</script>
 </body>
 </html>

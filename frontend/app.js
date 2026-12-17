@@ -262,4 +262,23 @@ $("btn-aplicar").addEventListener("click", (e) =>
     mensagem("Agente concluiu e registrou a aplicação no histórico.", true);
   }));
 
+// Calculadora de pagamentos (simulação): economia -> 20% -> líquido.
+(function calculadoraPagamentos() {
+  const entrada = document.getElementById("p-economia");
+  if (!entrada) return;
+  const fmtUSD = (v) => v.toLocaleString("pt-BR",
+    { style: "currency", currency: "USD" });
+  const atualizar = () => {
+    const economia = Math.max(0, Number(entrada.value) || 0);
+    const cobranca = economia * 0.20;
+    document.getElementById("p-cobranca").textContent = fmtUSD(cobranca);
+    document.getElementById("p-liquido").textContent = fmtUSD(economia - cobranca);
+    document.getElementById("p-nota").textContent = economia > 0
+      ? "Simulação da conta. A fatura real sai do comando tokvia.py fatura."
+      : "Sem economia, sem cobrança: fatura US$ 0.";
+  };
+  entrada.addEventListener("input", atualizar);
+  atualizar();
+})();
+
 carregar().catch((erro) => mensagem(String(erro.message || erro)));

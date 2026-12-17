@@ -47,6 +47,21 @@ input:focus,select:focus{outline:2px solid var(--rosa);border-color:transparent}
 .agente-campos{display:flex;gap:12px;flex-wrap:wrap}
 .agente-resultado{margin-top:12px;line-height:1.65}
 .agente-resultado .eco{color:var(--verde);font-weight:800;font-size:18px}
+.pagamentos{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 18px 4px;
+  background:var(--grafite);border:1px solid var(--salmao);border-radius:10px;padding:16px}
+.pagamentos h2{margin:0 0 6px;color:var(--salmao)}
+.pagamentos p{color:var(--muted);margin:0 0 10px;line-height:1.5}
+.pagamentos .metodos{margin:0 0 10px;padding-left:18px;color:var(--texto);line-height:1.7}
+.aviso-pagamento{border:1px dashed var(--laranja);border-radius:8px;padding:10px 12px}
+.aviso-pagamento code{color:var(--salmao)}
+.calculadora{display:flex;flex-direction:column;gap:10px}
+.calculadora label{display:flex;flex-direction:column;gap:4px;
+  font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--salmao)}
+.calc-linha{display:flex;justify-content:space-between;align-items:center;
+  background:var(--grafite2);border:1px solid var(--borda);border-radius:8px;padding:12px}
+.calc-linha strong{font-size:20px;color:var(--rosa-claro);font-variant-numeric:tabular-nums}
+.calc-linha strong.liquido{color:var(--verde)}
+.calc-nota{color:var(--muted);font-size:12px;margin:0}
 .abas{display:flex;gap:4px;padding:16px 18px 0;border-bottom:1px solid var(--borda);
   flex-wrap:wrap}
 .abas button{background:transparent;border:0;color:var(--muted);cursor:pointer;
@@ -70,4 +85,4 @@ td.bom{background:rgba(61,220,132,.13)!important}
 td.ruim{background:rgba(255,92,92,.13)!important}
 .legenda{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.6}
 footer{padding:0 18px 22px;color:var(--muted);font-size:12px}
-@media(max-width:760px){.agente{grid-template-columns:1fr}input,select{min-width:140px}}
+@media(max-width:760px){.agente,.pagamentos{grid-template-columns:1fr}input,select{min-width:140px}}

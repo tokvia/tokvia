@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSAO = "0.3.0"
+VERSAO = "0.4.0"
 # Modelo de receita Tokvia: 20% da economia. Sem economia, sem cobrança.
 TAXA_COBRANCA_PADRAO = 0.20
 PROMPT_PADRAO = "Explique em duas frases o que é inferência de IA."
@@ -89,6 +89,18 @@ def estimar_tokens_por_caracteres(texto: str) -> int:
     return max(1, round(len(texto) / 4)) if texto else 0
 
 
+def calcular_cobranca(economia_usd: float,
+                      taxa_cobranca: float = TAXA_COBRANCA_PADRAO) -> float:
+    """Receita Tokvia: percentual da economia. Sem economia, sem cobrança.
+
+    Fonte única da conta dos 20%: relatório, agente e fatura
+    (backend/pagamentos.py) usam esta função.
+    """
+    if not 0 <= taxa_cobranca < 1:
+        raise ValueError("taxa de cobrança deve estar entre 0 e menos de 1 (ex.: 0.20).")
+    return round(economia_usd * taxa_cobranca, 2) if economia_usd > 0 else 0.0
+
+
 def calcular_economia(tok_s_antes: float, tok_s_depois: float,
                       custo_hora_usd: float, tokens_mes: float,
                       taxa_cobranca: float = TAXA_COBRANCA_PADRAO) -> dict:
@@ -101,15 +113,12 @@ def calcular_economia(tok_s_antes: float, tok_s_depois: float,
         raise ValueError("tok/s antes e depois precisam ser maiores que zero.")
     if custo_hora_usd < 0 or tokens_mes <= 0:
         raise ValueError("custo por hora não pode ser negativo e tokens/mês deve ser > 0.")
-    if not 0 <= taxa_cobranca < 1:
-        raise ValueError("taxa de cobrança deve estar entre 0 e menos de 1 (ex.: 0.20).")
     horas_antes = tokens_mes / (tok_s_antes * 3600)
     horas_depois = tokens_mes / (tok_s_depois * 3600)
     custo_antes = horas_antes * custo_hora_usd
     custo_depois = horas_depois * custo_hora_usd
     economia = custo_antes - custo_depois
-    # Receita Tokvia: percentual da economia. Sem economia, sem cobrança.
-    cobranca = economia * taxa_cobranca if economia > 0 else 0.0
+    cobranca = calcular_cobranca(economia, taxa_cobranca)
     liquida = economia - cobranca
     return {
         "horas_mes_antes": round(horas_antes, 2),
@@ -1051,6 +1060,57 @@ def cmd_qualidade(args) -> int:
     return 3 if resultado["alerta"] else 0
 
 
+def cmd_fatura(args) -> int:
+    """Fatura dos 20% da economia. Sem chave/confirmação: só simulação."""
+    from backend import pagamentos
+
+    fatura = pagamentos.gerar_fatura(
+        args.economia_mensal, provedor=args.provedor, metodo=args.metodo,
+        taxa_cobranca=args.taxa_cobranca, moeda=args.moeda,
+        cambio=args.cambio, cliente=args.cliente,
+        cliente_email=args.cliente_email)
+    print("Fatura Tokvia — 20% da economia, sem economia sem cobrança")
+    print(f"Economia mensal medida: US$ {fatura['economia_mensal_usd']:.2f}")
+    print(f"Cobrança Tokvia ({fatura['taxa_cobranca']:.0%}): "
+          f"US$ {fatura['cobranca_usd']:.2f}")
+    print(f"Economia líquida do cliente: "
+          f"US$ {fatura['economia_liquida_cliente_usd']:.2f}")
+    print(f"Provedor: {fatura['provedor_rotulo']} | Método: {fatura['metodo_rotulo']} "
+          f"| Vencimento: {fatura['vencimento']}")
+    if fatura["moeda"] != "USD":
+        print(f"Valor da fatura: {fatura['moeda']} {fatura['valor']:.2f}"
+              + (f" (câmbio {fatura['cambio_aplicado']})"
+                 if fatura["cambio_aplicado"] else
+                 " (ATENÇÃO: valor ainda em dólar; informe --cambio para converter)"))
+    if fatura["nada_a_cobrar"]:
+        print("Sem economia, sem cobrança: fatura US$ 0. Nada a enviar.")
+        return 0
+    requisicao = pagamentos.montar_requisicao(fatura)
+    if not args.enviar:
+        print("\nSIMULAÇÃO — pagamento ainda não ativado, nada foi enviado.")
+        print(f"Requisição que seria feita: {requisicao['metodo_http']} {requisicao['url']}")
+        print(json.dumps(requisicao["payload"], ensure_ascii=False, indent=2))
+        print("Para cobrar de verdade: configure a chave do provedor no ambiente "
+              "e rode de novo com --enviar. Veja docs/PAGAMENTOS.md.")
+        return 0
+    if not pagamentos.chave_configurada(args.provedor):
+        env = pagamentos.PROVEDORES[args.provedor]["env_chave"]
+        print(f"\nSIMULAÇÃO — chave não configurada ({env} não definida no ambiente).")
+        print("Nada foi enviado. Veja docs/PAGAMENTOS.md para ativar.")
+        return 0
+    print(f"\nVocê vai cobrar {fatura['moeda']} {fatura['valor']:.2f} via "
+          f"{fatura['provedor_rotulo']} ({fatura['metodo_rotulo']}).")
+    confirmacao = input("Digite COBRAR para confirmar: ").strip()
+    resultado = pagamentos.enviar_fatura(fatura, confirmacao)
+    if resultado["enviado"]:
+        print(f"Cobrança criada no provedor (HTTP {resultado['status_http']}).")
+        if resultado.get("url_pagamento"):
+            print(f"Link de pagamento: {resultado['url_pagamento']}")
+        return 0
+    print(resultado["motivo"])
+    return 0 if resultado["simulacao"] else 2
+
+
 # --------------------------------------------------------------------------
 # CLI
 # --------------------------------------------------------------------------
@@ -1167,6 +1227,33 @@ def main(argv: list[str] | None = None) -> int:
                    help="Salvar as respostas 'antes' neste JSON")
     p.add_argument("--salvar", default=None, help="Salvar o resultado neste JSON")
     p.set_defaults(func=cmd_qualidade)
+
+    p = sub.add_parser(
+        "fatura",
+        help="Fatura dos 20%% da economia (Asaas/Mercado Pago/Stripe); "
+             "sem chave e sem --enviar é só simulação rotulada")
+    p.add_argument("--economia-mensal", type=float, required=True,
+                   help="Economia mensal medida, em dólar (ex.: 3000)")
+    p.add_argument("--provedor", choices=["asaas", "mercado-pago", "stripe"],
+                   default="asaas")
+    p.add_argument("--metodo",
+                   choices=["pix", "boleto", "cartao", "transferencia"],
+                   default="pix",
+                   help="Asaas/Mercado Pago: pix, boleto, cartao. "
+                        "Stripe: cartao, transferencia")
+    p.add_argument("--cliente", default="cliente-exemplo",
+                   help="Identificador do cliente no provedor (ex.: id do Asaas)")
+    p.add_argument("--cliente-email", default="cliente@exemplo.com")
+    p.add_argument("--moeda", default=None,
+                   help="Moeda da fatura (padrão: BRL no Brasil, USD no Stripe)")
+    p.add_argument("--cambio", type=float, default=None,
+                   help="Câmbio US$->moeda da fatura (ex.: 5.40 para real)")
+    p.add_argument("--taxa-cobranca", type=float, default=TAXA_COBRANCA_PADRAO,
+                   help="Percentual da economia cobrado (padrão: 0.20 = 20%%)")
+    p.add_argument("--enviar", action="store_true",
+                   help="Envia a cobrança de verdade (exige chave no ambiente "
+                        "e digitar COBRAR)")
+    p.set_defaults(func=cmd_fatura)
 
     args = parser.parse_args(argv)
     try:

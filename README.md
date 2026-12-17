@@ -7,7 +7,7 @@ economia projetada em dólar a partir de números medidos.
 Sem simulação. Se o endpoint não responde, ela mostra o erro — nenhum
 número é inventado. Sem medição salva, o painel fica vazio.
 
-Versão **0.3.0**.
+Versão **0.4.0**.
 
 ## Comece aqui: 1 comando, sem modelo real
 
@@ -48,13 +48,15 @@ tokvia/
 ├── agent.py           agente que testa configurações e escolhe a melhor
 ├── server.py          servidor web (painel + API JSON)
 ├── backend/
-│   └── db.py          banco SQLite (tokvia.db)
+│   ├── db.py          banco SQLite (tokvia.db)
+│   └── pagamentos.py  fatura dos 20% (Asaas/Mercado Pago/Stripe)
 ├── frontend/
 │   ├── index.html     painel benchmark
 │   ├── style.css      cores Tokvia (preto, rosa, salmão, laranja)
 │   └── app.js         lógica do painel (busca a API, desenha gráficos)
 ├── docs/
 │   ├── ARQUITETURA.md como as peças se encaixam
+│   ├── PAGAMENTOS.md  como ativar Pix/boleto/cartão
 │   └── ROADMAP.md     próximos passos
 ├── tests/             testes automatizados
 ├── CONTRIBUTING.md
@@ -236,8 +238,17 @@ teste em GPU nem em modelo real. Isso depende do servidor que você subir.
 - O relatório mostra sempre três números em dólar: economia bruta,
   cobrança Tokvia (20%) e economia líquida do cliente (80%).
 - Receita extra: suporte/integração empresarial e painel corporativo.
-- Nesta versão **não há cobrança real integrada** (sem Pix/cartão):
-  o cálculo é projeção sobre medições reais e custo/volume informados.
+- Pagamentos **preparados, ainda não ativados**: fatura mensal dos 20%
+  via Asaas ou Mercado Pago (Pix, boleto, cartão no Brasil) e Stripe
+  (cartão internacional, transferência). Sem chave de provedor no
+  ambiente, tudo é simulação rotulada e nada é cobrado. Para ativar,
+  veja `docs/PAGAMENTOS.md`:
+
+```bash
+# Simulação da fatura (nada é enviado)
+python3 tokvia.py fatura --economia-mensal 3000 --provedor asaas --metodo pix --cambio 5.40
+# Economia US$ 3.000 -> Tokvia cobra US$ 600 (20%) -> cliente fica com US$ 2.400
+```
 
 ## Medição real registrada (2026-12-17)
 

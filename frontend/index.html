@@ -69,6 +69,31 @@
   </div>
 </section>
 
+<section class="pagamentos" id="pagamentos">
+  <div class="pagamentos-texto">
+    <h2>Pagamentos</h2>
+    <p>A Tokvia cobra <strong>20% da economia</strong> medida no mês.
+       Sem economia, sem cobrança. O cliente paga a fatura mensal pelo
+       método que preferir:</p>
+    <ul class="metodos">
+      <li><strong>Brasil:</strong> Pix, boleto ou cartão (Asaas ou Mercado Pago)</li>
+      <li><strong>Internacional:</strong> cartão ou transferência (Stripe)</li>
+    </ul>
+    <p class="aviso-pagamento">Pagamento ainda não ativado: esta seção é
+       simulação. Nenhuma cobrança real é feita por aqui. Para ativar,
+       veja <code>docs/PAGAMENTOS.md</code> e o comando
+       <code>python3 tokvia.py fatura</code>.</p>
+  </div>
+  <div class="calculadora">
+    <label>Economia mensal medida (US$)
+      <input id="p-economia" type="number" min="0" step="0.01" value="3000">
+    </label>
+    <div class="calc-linha"><span>Cobrança Tokvia (20%)</span><strong id="p-cobranca">US$ 600,00</strong></div>
+    <div class="calc-linha"><span>Você fica com (80%)</span><strong id="p-liquido" class="liquido">US$ 2.400,00</strong></div>
+    <p class="calc-nota" id="p-nota">Simulação da conta. Economia zero = cobrança US$ 0.</p>
+  </div>
+</section>
+
 <nav class="abas" id="abas">
   <button data-aba="performance" class="ativa">Performance</button>
   <button data-aba="throughput">Throughput vs Latency</button>
