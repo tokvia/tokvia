@@ -1,0 +1,48 @@
+{
+  "aviso": "Pagamento ainda não ativado: os planos indicados são a tabela do modelo de negócio, mas nenhuma assinatura ou cobrança real é feita ainda.",
+  "estrategia": "Grátis atrai desenvolvedor e universidade; empresa paga modelo privado, segurança e economia provada.",
+  "publicos": [
+    {
+      "gancho": "Biblioteca grátis, cada modelo com etiqueta de custo medido.",
+      "nome": "Desenvolvedores",
+      "plano": "free",
+      "plano_rotulo": "Free — US$ 0",
+      "slug": "desenvolvedores"
+    },
+    {
+      "gancho": "Rode e treine modelo sem comprar GPU: Kaggle grátis e Replicate por segundo.",
+      "nome": "Startups",
+      "plano": "pro",
+      "plano_rotulo": "PRO US$ 9/mês ou Team US$ 20/pessoa/mês",
+      "slug": "startups"
+    },
+    {
+      "gancho": "Modelos privados da empresa, com economia provada antes/depois em dólar.",
+      "nome": "Empresas",
+      "plano": "team",
+      "plano_rotulo": "Team — US$ 20/pessoa/mês",
+      "slug": "empresas"
+    },
+    {
+      "gancho": "Segurança avançada, suporte dedicado e painel corporativo de eficiência.",
+      "nome": "Enterprise",
+      "plano": "enterprise",
+      "plano_rotulo": "Enterprise — sob consulta",
+      "slug": "enterprise"
+    },
+    {
+      "gancho": "Medições reproduzíveis e benchmark aberto para comparar eficiência de verdade.",
+      "nome": "Laboratórios",
+      "plano": "free",
+      "plano_rotulo": "Free — US$ 0 (Team para biblioteca interna)",
+      "slug": "laboratorios"
+    },
+    {
+      "gancho": "Grátis para pesquisa e ensino, com receitas de treino LoRA/QLoRA prontas.",
+      "nome": "Universidades",
+      "plano": "free",
+      "plano_rotulo": "Free — US$ 0",
+      "slug": "universidades"
+    }
+  ]
+}

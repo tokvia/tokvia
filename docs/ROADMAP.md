@@ -26,10 +26,9 @@
    para perguntas do próprio cliente e avaliação mais completa.
 5. **Publicar open source** — repositório no GitHub, README com números
    reais medidos, licença Apache-2.0 (já no pacote).
-6. **Empresa** — receita principal: 20% da economia (sem economia, sem
-   cobrança), já calculada no relatório/API/painel; receita extra: suporte/
-   integração empresarial e painel corporativo. Cobrança real (Pix/cartão)
-   ainda não integrada.
+6. **Empresa** — receita: assinaturas Free/PRO/Team/Enterprise + GPU
+   alugada por hora; receita extra: suporte/integração empresarial e
+   painel corporativo. Cobrança real (Pix/cartão) ainda não integrada.
 
 ## Não fazer
 

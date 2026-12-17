@@ -1,7 +1,7 @@
 # Pagamentos Tokvia — como ativar
 
-A Tokvia cobra **20% da economia** medida no mês. Sem economia, sem
-cobrança (fatura US$ 0, nada é enviado).
+A Tokvia cobra **assinatura + GPU alugada por hora**, em fatura
+mensal. Fatura US$ 0 não é enviada.
 
 Hoje o pagamento está **preparado, mas não ativado**: sem chave de
 provedor configurada, tudo roda em simulação rotulada e nenhuma
@@ -45,18 +45,18 @@ quando houver o primeiro cliente pagando.
 5. **Simule antes de cobrar** (sem `--enviar`, nada sai da máquina):
 
    ```bash
-   python3 tokvia.py fatura --economia-mensal 3000 --provedor asaas --metodo pix --cambio 5.40
+   python3 tokvia.py fatura --plano team --pessoas 5 --provedor asaas --metodo pix --cambio 5.40
    ```
 
-   Saída: economia US$ 3.000, cobrança Tokvia US$ 600 (20%),
-   líquido do cliente US$ 2.400, e o payload que seria enviado.
+   Saída: assinatura Team de 5 pessoas, US$ 100/mês, e o payload que
+   seria enviado.
    Para provedores em real, informe `--cambio` (US$ → R$ do dia);
    sem câmbio a fatura avisa e não deixa enviar.
 6. **Cobre de verdade** com `--enviar`. A CLI mostra o valor e pede
    para digitar `COBRAR`. Sem digitar, nada é enviado:
 
    ```bash
-   python3 tokvia.py fatura --economia-mensal 3000 --provedor asaas --metodo pix --cambio 5.40 --cliente ID_DO_CLIENTE_NO_ASAAS --enviar
+   python3 tokvia.py fatura --plano team --pessoas 5 --provedor asaas --metodo pix --cambio 5.40 --cliente ID_DO_CLIENTE_NO_ASAAS --enviar
    ```
 
    - Asaas: `--cliente` é o id do cliente cadastrado no Asaas
@@ -73,14 +73,14 @@ quando houver o primeiro cliente pagando.
 - Chave só por variável de ambiente; nunca salva, nunca logada,
   nunca exibida na requisição de simulação.
 - Sem chave ou sem digitar `COBRAR`: simulação, nada enviado.
-- Economia zero ou negativa: fatura US$ 0, nada enviado.
+- Fatura US$ 0: nada enviado.
 - Valor em real sem câmbio informado: envio bloqueado.
 
 ## O que ainda falta para produção
 
 - Conta de provedor ativa com CNPJ e nota fiscal.
 - Cadastro de clientes no provedor e contrato com o cliente
-  (a economia cobrada precisa estar no contrato).
+  (plano e GPU alugada precisam estar no contrato).
 - Webhook para confirmar pagamento e dar baixa na fatura.
 - Régua de cobrança mensal automática (hoje a fatura é manual,
   um comando por cliente/mês).

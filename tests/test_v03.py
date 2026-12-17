@@ -173,7 +173,7 @@ class TestQualidade(unittest.TestCase):
 
 class TestVersao(unittest.TestCase):
     def test_versao_atual(self):
-        self.assertEqual(tokvia.VERSAO, "0.6.0")
+        self.assertEqual(tokvia.VERSAO, "0.7.0")
 
 
 if __name__ == "__main__":

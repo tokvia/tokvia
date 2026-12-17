@@ -69,9 +69,11 @@ class TestPlanos(unittest.TestCase):
         self.assertIn("alugando GPU, sem comprar placa",
                       self.dados["gpu_por_hora"]["como_funciona"])
 
-    def test_diferencial_20_por_cento(self):
-        self.assertIn("20%", self.dados["diferencial"]["nome"])
-        self.assertIn("Sem economia", self.dados["diferencial"]["descricao"])
+    def test_sem_cobranca_sobre_economia(self):
+        # Receita: assinaturas + GPU alugada. Sem percentual da economia.
+        self.assertNotIn("diferencial", self.dados)
+        bruto = json.dumps(self.dados, ensure_ascii=False)
+        self.assertNotIn("20% da economia", bruto)
 
     def test_cli_planos(self):
         saida = io.StringIO()
@@ -82,7 +84,7 @@ class TestPlanos(unittest.TestCase):
         self.assertEqual(codigo, 0)
         for trecho in ("Free", "PRO", "Team", "Enterprise",
                        "US$ 20/pessoa/mês", "US$ 100.00/mês",
-                       "US$ 0,50/hora", "20% da economia",
+                       "US$ 0,50/hora", "assinaturas + GPU alugada",
                        "Pagamento ainda não ativado"):
             self.assertIn(trecho, texto)
 

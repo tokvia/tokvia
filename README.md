@@ -9,7 +9,7 @@ de GPU (repasse).
 Sem simulação. Se o endpoint não responde, ela mostra o erro — nenhum
 número é inventado. Sem medição salva, o painel fica vazio.
 
-Versão **0.6.0**.
+Versão **0.7.0** (81 testes automatizados passando).
 
 ## Comece aqui: 1 comando, sem modelo real
 
@@ -53,12 +53,14 @@ tokvia/
 │   ├── db.py          banco SQLite (tokvia.db)
 │   ├── catalogo.py    biblioteca de eficiência (etiqueta de custo)
 │   ├── planos.py      Free/PRO/Team/Enterprise + GPU por hora
+│   ├── publico.py     para quem é (público -> plano -> gancho)
 │   ├── treinamento.py receitas LoRA/QLoRA/fine-tuning
 │   ├── replicate.py   rodar modelo por API (paga por segundo)
-│   └── pagamentos.py  fatura dos 20% (Asaas/Mercado Pago/Stripe)
+│   └── pagamentos.py  fatura assinatura/GPU (Asaas/Mercado Pago/Stripe)
 ├── dados/
 │   ├── catalogo.json      modelos medidos e aguardando GPU
 │   ├── planos.json        tabela de planos e GPU por hora
+│   ├── publico.json       públicos e plano indicado de cada um
 │   └── treinamento.json   receitas e conjuntos de dados
 ├── kaggle/
 │   └── tokvia_kaggle.py   medir/treinar na GPU grátis do Kaggle
@@ -204,8 +206,8 @@ python3 tokvia.py rodar --modelo meta/meta-llama-3.1-8b-instruct --prompt "oi"
 ```
 
 Fluxo: **Kaggle treina** na GPU grátis → modelo treinado é **medido pela
-Tokvia** e entra no catálogo → **Replicate roda** por API → Tokvia cobra
-**20% da economia**. Número só entra no catálogo se foi medido; receita
+Tokvia** e entra no catálogo → **Replicate roda** por API (GPU alugada).
+Número só entra no catálogo se foi medido; receita
 não promete resultado. Detalhes e limites honestos do Kaggle (cota
 semanal, sessão com tempo máximo) em `docs/BIBLIOTECA.md`.
 
@@ -222,6 +224,7 @@ semanal, sessão com tempo máximo) em `docs/BIBLIOTECA.md`.
 | `GET /api/catalogo` | biblioteca de modelos otimizados |
 | `GET /api/treinamento` | receitas e conjuntos de dados |
 | `GET /api/planos` | planos Free/PRO/Team/Enterprise + GPU/hora |
+| `GET /api/publico` | para quem é (público -> plano -> gancho) |
 
 Exemplo:
 
@@ -269,6 +272,21 @@ teste em GPU nem em modelo real. Isso depende do servidor que você subir.
 - Tokens vêm do `usage` da resposta; se o endpoint não mandar, a Tokvia
   rotula como estimativa por caracteres. Nunca inventa número.
 
+## Para quem é
+
+Estratégia de atração: **grátis atrai desenvolvedor e universidade;
+empresa paga** modelo privado, segurança e economia provada. Mapa em
+`dados/publico.json` (`python3 tokvia.py publico`):
+
+| Público | Gancho | Plano indicado |
+|---|---|---|
+| **Desenvolvedores** | biblioteca grátis, cada modelo com etiqueta de custo | Free |
+| **Startups** | rode e treine sem comprar GPU | PRO ou Team |
+| **Empresas** | modelos privados + economia provada em dólar | Team |
+| **Enterprise** | segurança, suporte, painel corporativo | Enterprise |
+| **Laboratórios** | medições reproduzíveis, benchmark aberto | Free |
+| **Universidades** | grátis para pesquisa/ensino, receitas de treino | Free |
+
 ## Modelo de receita
 
 Biblioteca pública **grátis** atrai todo mundo; quem precisa de modelo
@@ -285,11 +303,9 @@ privado e segurança paga assinatura. Tabela em `dados/planos.json`:
   referência). **Começamos alugando GPU, sem comprar placa:** Kaggle grátis
   para medir e treinar; Replicate alugado por segundo para o cliente rodar
   (repasse). A Tokvia não tem GPU própria.
-- **Diferencial: 20% da economia** comprovada/estimada sobre as medições antes/depois.
-  **Sem economia, sem cobrança.** A taxa é configurável
-  (`TAXA_COBRANCA_PADRAO` em `tokvia.py`, `--taxa-cobranca` na CLI/API).
-- O relatório mostra sempre três números em dólar: economia bruta,
-  cobrança Tokvia (20%) e economia líquida do cliente (80%).
+- **Receita: só assinaturas + GPU alugada por hora.** A economia
+  antes/depois é mostrada como informação para o cliente, sem cobrança
+  sobre ela.
 - Pagamentos **preparados, ainda não ativados**: nenhuma assinatura ou
   cobrança real é feita ainda (sem provedor conectado). A conta dos planos
   é simulação:
@@ -300,7 +316,7 @@ python3 tokvia.py planos --plano team --pessoas 5 --horas-gpu 10
 # Team: US$ 20 x 5 pessoas = US$ 100/mês (simulação, nada é cobrado)
 ```
 
-- Fatura dos 20% também **preparada, ainda não ativada**: fatura mensal dos 20%
+- Fatura da assinatura/GPU **preparada, ainda não ativada**: fatura mensal
   via Asaas ou Mercado Pago (Pix, boleto, cartão no Brasil) e Stripe
   (cartão internacional, transferência). Sem chave de provedor no
   ambiente, tudo é simulação rotulada e nada é cobrado. Para ativar,
@@ -308,8 +324,8 @@ python3 tokvia.py planos --plano team --pessoas 5 --horas-gpu 10
 
 ```bash
 # Simulação da fatura (nada é enviado)
-python3 tokvia.py fatura --economia-mensal 3000 --provedor asaas --metodo pix --cambio 5.40
-# Economia US$ 3.000 -> Tokvia cobra US$ 600 (20%) -> cliente fica com US$ 2.400
+python3 tokvia.py fatura --plano team --pessoas 5 --provedor asaas --metodo pix --cambio 5.40
+# Team 5 pessoas = US$ 100/mês (simulação, nada é enviado)
 ```
 
 ## Medição real registrada (2026-12-17)
@@ -327,15 +343,13 @@ Resultado honesto: nessa CPU fraca, aumentar a concorrência **não**
 aumenta o tok/s total — só aumenta a latência. A melhor configuração
 medida foi concorrência 1. Com custo/volume de **exemplo**
 (US$ 2,50/hora, 50 milhões de tokens/mês), o relatório deu economia
-**US$ 0/mês** e cobrança Tokvia **US$ 0** — sem economia, sem cobrança,
-como o modelo de receita manda. Em GPU/servidor maior, o ganho de
-configuração tende a aparecer; é lá que a Tokvia prova economia.
+**US$ 0/mês**. Em GPU/servidor maior, o ganho de configuração tende a
+aparecer; é lá que a Tokvia prova economia.
 
-Exemplo **hipotético** da conta dos 20% (não é medição): se uma
-configuração dobra a velocidade (100 → 200 tok/s) num servidor de
-US$ 2,50/hora com 50 milhões de tokens/mês, a economia bruta projetada
-é de cerca de US$ 174/mês; a Tokvia cobraria 20% (cerca de US$ 35/mês)
-e o cliente ficaria com cerca de US$ 139/mês líquidos.
+Exemplo **hipotético** (não é medição): se uma configuração dobra a
+velocidade (100 → 200 tok/s) num servidor de US$ 2,50/hora com 50
+milhões de tokens/mês, a economia projetada é de cerca de US$ 174/mês
+para o cliente — informação do relatório, sem cobrança sobre ela.
 
 ## Rodar tudo com 1 comando
 

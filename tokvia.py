@@ -4,7 +4,8 @@
 Catálogo de modelos medidos de verdade, receitas de treinamento
 (LoRA/QLoRA) para a GPU grátis do Kaggle, execução por API no
 Replicate e o núcleo otimizador: mede, compara configurações e
-cobra 20% da economia. Sem economia, sem cobrança.
+mostra a economia antes/depois como informação para o cliente.
+Receita: assinaturas Free/PRO/Team/Enterprise + GPU alugada por hora.
 
 Mede um endpoint real compatível com a API da OpenAI (vLLM, Ollama via /v1,
 llama.cpp server, LM Studio), compara configurações de requisição e calcula
@@ -36,9 +37,8 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSAO = "0.6.0"
-# Modelo de receita Tokvia: 20% da economia. Sem economia, sem cobrança.
-TAXA_COBRANCA_PADRAO = 0.20
+VERSAO = "0.7.0"
+# Receita Tokvia: assinaturas + GPU alugada por hora. Economia é só informação.
 PROMPT_PADRAO = "Explique em duas frases o que é inferência de IA."
 # Conjunto fixo da guarda de qualidade (checagem simples antes/depois).
 PERGUNTAS_QUALIDADE = [
@@ -94,22 +94,9 @@ def estimar_tokens_por_caracteres(texto: str) -> int:
     return max(1, round(len(texto) / 4)) if texto else 0
 
 
-def calcular_cobranca(economia_usd: float,
-                      taxa_cobranca: float = TAXA_COBRANCA_PADRAO) -> float:
-    """Receita Tokvia: percentual da economia. Sem economia, sem cobrança.
-
-    Fonte única da conta dos 20%: relatório, agente e fatura
-    (backend/pagamentos.py) usam esta função.
-    """
-    if not 0 <= taxa_cobranca < 1:
-        raise ValueError("taxa de cobrança deve estar entre 0 e menos de 1 (ex.: 0.20).")
-    return round(economia_usd * taxa_cobranca, 2) if economia_usd > 0 else 0.0
-
-
 def calcular_economia(tok_s_antes: float, tok_s_depois: float,
-                      custo_hora_usd: float, tokens_mes: float,
-                      taxa_cobranca: float = TAXA_COBRANCA_PADRAO) -> dict:
-    """Projeção de economia a partir de tok/s medidos e custo informado.
+                      custo_hora_usd: float, tokens_mes: float) -> dict:
+    """Projeção de economia (informação para o cliente, sem cobrança sobre ela).
 
     Horas de servidor necessárias por mês = tokens_mes / (tok/s * 3600).
     Custo mensal = horas * custo_hora. Economia = custo_antes - custo_depois.
@@ -123,8 +110,6 @@ def calcular_economia(tok_s_antes: float, tok_s_depois: float,
     custo_antes = horas_antes * custo_hora_usd
     custo_depois = horas_depois * custo_hora_usd
     economia = custo_antes - custo_depois
-    cobranca = calcular_cobranca(economia, taxa_cobranca)
-    liquida = economia - cobranca
     return {
         "horas_mes_antes": round(horas_antes, 2),
         "horas_mes_depois": round(horas_depois, 2),
@@ -134,11 +119,6 @@ def calcular_economia(tok_s_antes: float, tok_s_depois: float,
         "economia_ano_usd": round(economia * 12, 2),
         "economia_pct": round(100 * economia / custo_antes, 1) if custo_antes else 0.0,
         "ganho_velocidade_pct": round(100 * (tok_s_depois / tok_s_antes - 1), 1),
-        "taxa_cobranca": taxa_cobranca,
-        "cobranca_tokvia_mes_usd": round(cobranca, 2),
-        "cobranca_tokvia_ano_usd": round(cobranca * 12, 2),
-        "economia_liquida_mes_usd": round(liquida, 2),
-        "economia_liquida_ano_usd": round(liquida * 12, 2),
     }
 
 
@@ -425,8 +405,7 @@ def cmd_relatorio(args) -> int:
                 "Meça de novo com um endpoint que devolva usage ou texto."
             )
     eco = calcular_economia(antes["tok_s_total"], depois["tok_s_total"],
-                            args.custo_hora_usd, args.tokens_mes,
-                            taxa_cobranca=args.taxa_cobranca)
+                            args.custo_hora_usd, args.tokens_mes)
     print("Relatório Tokvia — projeção sobre números medidos e custo informado")
     print(f"Antes:  {antes['tok_s_total']} tok/s ({antes['model']}, {antes['quando']})")
     print(f"Depois: {depois['tok_s_total']} tok/s ({depois['model']}, {depois['quando']})")
@@ -435,14 +414,8 @@ def cmd_relatorio(args) -> int:
           f"Custo do servidor: US$ {args.custo_hora_usd}/hora")
     print(f"Horas de servidor/mês: {eco['horas_mes_antes']} -> {eco['horas_mes_depois']}")
     print(f"Custo mensal: US$ {eco['custo_mes_antes_usd']} -> US$ {eco['custo_mes_depois_usd']}")
-    print(f"Economia bruta projetada: US$ {eco['economia_mes_usd']}/mês "
+    print(f"Economia projetada (informação, sem cobrança sobre ela): US$ {eco['economia_mes_usd']}/mês "
           f"({eco['economia_pct']}%), US$ {eco['economia_ano_usd']}/ano")
-    print(f"Cobrança Tokvia ({eco['taxa_cobranca']:.0%} da economia): "
-          f"US$ {eco['cobranca_tokvia_mes_usd']}/mês, "
-          f"US$ {eco['cobranca_tokvia_ano_usd']}/ano"
-          + (" (sem economia, sem cobrança)" if eco['economia_mes_usd'] <= 0 else ""))
-    print(f"Economia líquida do cliente: US$ {eco['economia_liquida_mes_usd']}/mês, "
-          f"US$ {eco['economia_liquida_ano_usd']}/ano")
     print("É projeção: vale se o volume e o custo/hora informados forem reais "
           "e o tok/s medido se mantiver em produção.")
     return 0
@@ -724,12 +697,12 @@ def verificar_instalacao(pasta_dados: str = "dados",
         registrar("Pasta de dados", False, f"não consegui criar: {exc}")
     try:
         eco = calcular_economia(100, 200, 2.0, 36_000_000)
-        registrar("Importação e cálculo (20% da economia)",
-                  eco["cobranca_tokvia_mes_usd"] == 20.0,
-                  f"Tokvia {VERSAO}, cobrança de teste US$ "
-                  f"{eco['cobranca_tokvia_mes_usd']}/mês")
+        registrar("Importação e cálculo de economia (informação)",
+                  eco["economia_mes_usd"] == 100.0,
+                  f"Tokvia {VERSAO}, economia de teste US$ "
+                  f"{eco['economia_mes_usd']}/mês")
     except Exception as exc:  # noqa: BLE001 - queremos o erro na tela
-        registrar("Importação e cálculo (20% da economia)", False, str(exc))
+        registrar("Importação e cálculo de economia (informação)", False, str(exc))
 
     testes_ok = None
     if executar_testes:
@@ -1066,20 +1039,25 @@ def cmd_qualidade(args) -> int:
 
 
 def cmd_fatura(args) -> int:
-    """Fatura dos 20% da economia. Sem chave/confirmação: só simulação."""
-    from backend import pagamentos
+    """Fatura da assinatura/GPU. Sem chave/confirmação: só simulação."""
+    from backend import pagamentos, planos
 
+    if args.valor_usd is not None:
+        valor_usd, descricao = args.valor_usd, args.descricao
+    else:
+        conta = planos.calcular_assinatura(planos.carregar(), args.plano,
+                                           args.pessoas)
+        if conta["total_mensal_usd"] is None:
+            print(f"{conta['nome']}: {conta['rotulo']}")
+            return 0
+        valor_usd = conta["total_mensal_usd"]
+        descricao = f"Tokvia — assinatura {conta['nome']} do mês"
     fatura = pagamentos.gerar_fatura(
-        args.economia_mensal, provedor=args.provedor, metodo=args.metodo,
-        taxa_cobranca=args.taxa_cobranca, moeda=args.moeda,
-        cambio=args.cambio, cliente=args.cliente,
-        cliente_email=args.cliente_email)
-    print("Fatura Tokvia — 20% da economia, sem economia sem cobrança")
-    print(f"Economia mensal medida: US$ {fatura['economia_mensal_usd']:.2f}")
-    print(f"Cobrança Tokvia ({fatura['taxa_cobranca']:.0%}): "
-          f"US$ {fatura['cobranca_usd']:.2f}")
-    print(f"Economia líquida do cliente: "
-          f"US$ {fatura['economia_liquida_cliente_usd']:.2f}")
+        valor_usd, provedor=args.provedor, metodo=args.metodo,
+        descricao=descricao, moeda=args.moeda, cambio=args.cambio,
+        cliente=args.cliente, cliente_email=args.cliente_email)
+    print("Fatura Tokvia — assinatura/GPU (pagamento ainda não ativado)")
+    print(f"{fatura['descricao']}: US$ {fatura['valor_usd']:.2f}")
     print(f"Provedor: {fatura['provedor_rotulo']} | Método: {fatura['metodo_rotulo']} "
           f"| Vencimento: {fatura['vencimento']}")
     if fatura["moeda"] != "USD":
@@ -1088,7 +1066,7 @@ def cmd_fatura(args) -> int:
                  if fatura["cambio_aplicado"] else
                  " (ATENÇÃO: valor ainda em dólar; informe --cambio para converter)"))
     if fatura["nada_a_cobrar"]:
-        print("Sem economia, sem cobrança: fatura US$ 0. Nada a enviar.")
+        print("Fatura US$ 0: nada a cobrar, nada a enviar.")
         return 0
     requisicao = pagamentos.montar_requisicao(fatura)
     if not args.enviar:
@@ -1114,7 +1092,6 @@ def cmd_fatura(args) -> int:
         return 0
     print(resultado["motivo"])
     return 0 if resultado["simulacao"] else 2
-
 
 
 def cmd_catalogo(args) -> int:
@@ -1143,7 +1120,7 @@ def cmd_catalogo(args) -> int:
     modelos = cat.buscar(dados, termo=args.busca or "", status=args.status)
     print("Biblioteca Tokvia de modelos otimizados")
     print("Kaggle mede/treina na GPU grátis · Replicate roda por API · "
-          "Tokvia otimiza e cobra 20% da economia\n")
+          "Tokvia otimiza e mostra a economia como informação\n")
     for m in modelos:
         if m.get("status") == cat.STATUS_MEDIDO:
             custo = (f"US$ {m['custo_1m_tokens_usd']:.4f}/1M tokens"
@@ -1177,7 +1154,7 @@ def cmd_treinar(args) -> int:
                                            termo=args.busca or "")
     print("Biblioteca de treinamento Tokvia")
     print("Fluxo: Kaggle treina na GPU grátis -> Tokvia mede e cataloga "
-          "-> Replicate roda por API -> 20% da economia\n")
+          "-> Replicate roda por API (GPU alugada)\n")
     for r in receitas:
         print(f"[{r['metodo'].upper()}] {r['nome']} — base {r['modelo_base']}")
         print(f"         tarefa: {r['tarefa']} · dados: {r['formato_dados']}")
@@ -1202,7 +1179,7 @@ def cmd_rodar(args) -> int:
         print(f"  export {replicate.ENV_CHAVE}=seu-token")
         print("Nunca cole o token em chat nem no código. "
               "O Replicate cobra por segundo de GPU do modelo (repasse); "
-              "a Tokvia cobra 20% da economia da otimização.")
+              "a receita da Tokvia é assinatura + GPU alugada.")
         return 0
     resultado = replicate.rodar(args.modelo, args.prompt,
                                 max_tokens=args.max_tokens)
@@ -1220,7 +1197,7 @@ def cmd_rodar(args) -> int:
 
 
 def cmd_planos(args) -> int:
-    """Planos da biblioteca: Free, PRO, Team, Enterprise + GPU/hora + 20%."""
+    """Planos da biblioteca: Free, PRO, Team, Enterprise + GPU/hora."""
     from backend import planos
 
     dados = planos.carregar()
@@ -1236,8 +1213,8 @@ def cmd_planos(args) -> int:
     print(gpu["como_funciona"])
     for ref in gpu["referencias"]:
         print(f"- {ref['uso']}: {ref['preco']}")
-    print(f"\nDiferencial Tokvia: {dados['diferencial']['nome']}. "
-          f"{dados['diferencial']['descricao']}")
+    print("\nReceita Tokvia: assinaturas + GPU alugada por hora. "
+          "Economia antes/depois é informação para o cliente.")
     if args.plano:
         conta = planos.calcular_assinatura(dados, args.plano, args.pessoas)
         print(f"\nConta da assinatura (simulação, nada é cobrado): "
@@ -1246,6 +1223,21 @@ def cmd_planos(args) -> int:
         print("Conta da GPU (referência, nada é cobrado): "
               + planos.estimar_gpu(dados, args.horas_gpu)["rotulo"])
     print(f"\n{dados['aviso']}")
+    return 0
+
+
+def cmd_publico(args) -> int:
+    """Para quem é: público -> plano indicado -> gancho."""
+    from backend import publico
+
+    dados = publico.carregar()
+    print("Para quem é a Tokvia — biblioteca de eficiência computacional")
+    print(dados["estrategia"] + "\n")
+    for item in dados["publicos"]:
+        print(f"[{item['nome']}] plano: {item['plano_rotulo']}")
+        print(f"         {item['gancho']}")
+    print(f"\n{dados['aviso']}")
+    print("Veja os planos: python3 tokvia.py planos")
     return 0
 
 
@@ -1298,8 +1290,6 @@ def main(argv: list[str] | None = None) -> int:
                    help="Custo do servidor em dólar por hora (informado por você)")
     p.add_argument("--tokens-mes", type=float, required=True,
                    help="Volume de tokens de saída por mês (informado por você)")
-    p.add_argument("--taxa-cobranca", type=float, default=TAXA_COBRANCA_PADRAO,
-                   help="Percentual da economia cobrado pela Tokvia (padrão: 0.20 = 20%%)")
     p.set_defaults(func=cmd_relatorio)
 
     p = sub.add_parser("servir", help="Painel local com as medições salvas")
@@ -1368,10 +1358,15 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser(
         "fatura",
-        help="Fatura dos 20%% da economia (Asaas/Mercado Pago/Stripe); "
+        help="Fatura da assinatura/GPU (Asaas/Mercado Pago/Stripe); "
              "sem chave e sem --enviar é só simulação rotulada")
-    p.add_argument("--economia-mensal", type=float, required=True,
-                   help="Economia mensal medida, em dólar (ex.: 3000)")
+    p.add_argument("--plano", choices=["free", "pro", "team", "enterprise"],
+                   default="team", help="Plano da assinatura a faturar")
+    p.add_argument("--pessoas", type=int, default=1,
+                   help="Pessoas da equipe (plano por pessoa)")
+    p.add_argument("--valor-usd", type=float, default=None,
+                   help="Valor direto em dólar (ex.: assinatura + GPU do mês)")
+    p.add_argument("--descricao", default="Tokvia — assinatura/GPU do mês")
     p.add_argument("--provedor", choices=["asaas", "mercado-pago", "stripe"],
                    default="asaas")
     p.add_argument("--metodo",
@@ -1386,8 +1381,6 @@ def main(argv: list[str] | None = None) -> int:
                    help="Moeda da fatura (padrão: BRL no Brasil, USD no Stripe)")
     p.add_argument("--cambio", type=float, default=None,
                    help="Câmbio US$->moeda da fatura (ex.: 5.40 para real)")
-    p.add_argument("--taxa-cobranca", type=float, default=TAXA_COBRANCA_PADRAO,
-                   help="Percentual da economia cobrado (padrão: 0.20 = 20%%)")
     p.add_argument("--enviar", action="store_true",
                    help="Envia a cobrança de verdade (exige chave no ambiente "
                         "e digitar COBRAR)")
@@ -1426,7 +1419,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser(
         "planos",
-        help="Planos Free/PRO/Team/Enterprise, GPU por hora e os 20%% "
+        help="Planos Free/PRO/Team/Enterprise e GPU por hora "
              "(pagamento ainda não ativado, nada é cobrado)")
     p.add_argument("--plano", choices=["free", "pro", "team", "enterprise"],
                    default=None, help="Calcular a assinatura deste plano")
@@ -1435,6 +1428,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--horas-gpu", type=float, default=None,
                    help="Estimar referência de aluguel de GPU por hora")
     p.set_defaults(func=cmd_planos)
+
+    p = sub.add_parser(
+        "publico",
+        help="Para quem é: desenvolvedores, startups, empresas, enterprise, "
+             "laboratórios e universidades (plano indicado de cada um)")
+    p.set_defaults(func=cmd_publico)
 
     args = parser.parse_args(argv)
     try:

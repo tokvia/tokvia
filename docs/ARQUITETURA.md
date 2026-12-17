@@ -58,11 +58,9 @@ Zero `pip install`. Roda no Kali com `python3 server.py`.
 
 ## Modelo de receita
 
-- **20% da economia** comprovada/estimada sobre as medições antes/depois.
-  **Sem economia, sem cobrança.** A taxa é configurável
-  (`TAXA_COBRANCA_PADRAO` em `tokvia.py`, `--taxa-cobranca` na CLI/API).
-- O relatório mostra sempre três números em dólar: economia bruta,
-  cobrança Tokvia (20%) e economia líquida do cliente (80%).
+- **Assinaturas Free/PRO/Team/Enterprise + GPU alugada por hora.**
+- O relatório mostra a economia antes/depois em dólar como informação
+  para o cliente, sem cobrança sobre ela.
 - Receita extra: suporte/integração empresarial e painel corporativo.
 - Nesta versão **não há cobrança real integrada** (sem Pix/cartão):
   o cálculo é projeção sobre medições reais e custo/volume informados.

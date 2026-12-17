@@ -1,4 +1,4 @@
-"""Testes de pagamentos: fatura dos 20%, provedores e simulação.
+"""Testes de pagamentos: fatura de assinatura/GPU, provedores e simulação.
 
 Nenhum teste envia cobrança real: sem chave no ambiente, tudo é
 simulação; o envio com chave é testado com urlopen substituído.
@@ -20,28 +20,29 @@ from backend import pagamentos
 
 
 class TestFatura(unittest.TestCase):
-    def test_20_por_cento_da_economia(self):
-        f = pagamentos.gerar_fatura(3000, provedor="asaas", metodo="pix")
-        self.assertEqual(f["cobranca_usd"], 600.0)
-        self.assertEqual(f["economia_liquida_cliente_usd"], 2400.0)
+    def test_valor_integral_da_assinatura(self):
+        # Fatura é o valor cheio da assinatura/GPU, sem percentual
+        # sobre economia.
+        f = pagamentos.gerar_fatura(100, provedor="asaas", metodo="pix")
+        self.assertEqual(f["valor_usd"], 100.0)
         self.assertFalse(f["nada_a_cobrar"])
 
-    def test_mesma_conta_do_relatorio(self):
-        # A fatura usa tokvia.calcular_cobranca, a mesma do relatório.
+    def test_economia_nao_gera_cobranca(self):
         eco = tokvia.calcular_economia(100, 200, 2.0, 36_000_000)
-        f = pagamentos.gerar_fatura(eco["economia_mes_usd"])
-        self.assertEqual(f["cobranca_usd"], eco["cobranca_tokvia_mes_usd"])
+        self.assertEqual(eco["economia_mes_usd"], 100.0)
+        for chave in eco:
+            self.assertNotIn("cobranca", chave)
 
-    def test_sem_economia_sem_cobranca(self):
-        for economia in (0, -500):
-            f = pagamentos.gerar_fatura(economia)
-            self.assertEqual(f["cobranca_usd"], 0.0)
+    def test_valor_zero_nada_a_cobrar(self):
+        for valor in (0, -500):
+            f = pagamentos.gerar_fatura(valor)
+            self.assertEqual(f["valor_usd"], 0.0)
             self.assertTrue(f["nada_a_cobrar"])
             resultado = pagamentos.enviar_fatura(f, "COBRAR")
             self.assertFalse(resultado["enviado"])
 
     def test_cambio_converte_para_real(self):
-        f = pagamentos.gerar_fatura(3000, cambio=5.40)
+        f = pagamentos.gerar_fatura(600, cambio=5.40)
         self.assertEqual(f["moeda"], "BRL")
         self.assertEqual(f["valor"], 3240.0)
         self.assertFalse(f["conversao_pendente"])
@@ -65,7 +66,7 @@ class TestFatura(unittest.TestCase):
 
 class TestProvedores(unittest.TestCase):
     def test_payload_asaas_pix(self):
-        f = pagamentos.gerar_fatura(3000, provedor="asaas", metodo="pix",
+        f = pagamentos.gerar_fatura(600, provedor="asaas", metodo="pix",
                                     cambio=5.0, cliente="cus_123")
         req = pagamentos.montar_requisicao(f)
         self.assertEqual(req["url"], "https://api.asaas.com/v3/payments")
@@ -74,14 +75,14 @@ class TestProvedores(unittest.TestCase):
         self.assertEqual(req["payload"]["customer"], "cus_123")
 
     def test_payload_mercado_pago_boleto(self):
-        f = pagamentos.gerar_fatura(1000, provedor="mercado-pago",
+        f = pagamentos.gerar_fatura(200, provedor="mercado-pago",
                                     metodo="boleto", cambio=5.0)
         req = pagamentos.montar_requisicao(f)
         self.assertEqual(req["payload"]["payment_method_id"], "bolbradesco")
         self.assertEqual(req["payload"]["transaction_amount"], 1000.0)
 
     def test_payload_stripe_cartao_em_centavos(self):
-        f = pagamentos.gerar_fatura(3000, provedor="stripe", metodo="cartao")
+        f = pagamentos.gerar_fatura(600, provedor="stripe", metodo="cartao")
         req = pagamentos.montar_requisicao(f)
         self.assertEqual(req["payload"]["payment_method_types[]"], "card")
         self.assertEqual(
@@ -139,24 +140,24 @@ class TestCliFatura(unittest.TestCase):
 
     def test_cli_simulacao(self):
         codigo, texto = self._rodar(
-            ["fatura", "--economia-mensal", "3000",
-             "--provedor", "asaas", "--metodo", "pix"])
+            ["fatura", "--plano", "team", "--pessoas", "5",
+             "--provedor", "asaas", "--metodo", "pix", "--cambio", "5.40"])
         self.assertEqual(codigo, 0)
-        self.assertIn("US$ 600.00", texto)
-        self.assertIn("US$ 2400.00", texto)
+        self.assertIn("US$ 100.00", texto)
+        self.assertIn("BRL 540.00", texto)
         self.assertIn("SIMULAÇÃO", texto)
 
-    def test_cli_sem_economia(self):
+    def test_cli_plano_free_nada_a_cobrar(self):
         codigo, texto = self._rodar(
-            ["fatura", "--economia-mensal", "0",
+            ["fatura", "--plano", "free",
              "--provedor", "stripe", "--metodo", "cartao"])
         self.assertEqual(codigo, 0)
-        self.assertIn("Sem economia, sem cobrança", texto)
+        self.assertIn("nada a cobrar", texto)
 
     def test_cli_enviar_sem_chave_continua_simulacao(self):
         with mock.patch.dict(os.environ, {}, clear=True):
             codigo, texto = self._rodar(
-                ["fatura", "--economia-mensal", "3000", "--enviar"])
+                ["fatura", "--valor-usd", "100", "--cambio", "5.40", "--enviar"])
         self.assertEqual(codigo, 0)
         self.assertIn("SIMULAÇÃO", texto)
         self.assertIn("Nada foi enviado", texto)

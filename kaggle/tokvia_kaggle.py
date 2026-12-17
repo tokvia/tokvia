@@ -167,7 +167,7 @@ def treinar_lora(modelo_base: str, dataset_jsonl: str, saida: str,
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Tokvia no Kaggle: medir/treinar em GPU")
     p.add_argument("--modelo", default="qwen2.5:7b",
-                   help="Modelo no Ollama (ex.: qwen2.5:7b) ou id Hugging Face")
+                   help="Modelo no Ollama (ex.: qwen2.5:7b) ou id do modelo")
     p.add_argument("--slug", default=None, help="Slug no catálogo Tokvia")
     p.add_argument("--url-ollama", default="http://localhost:11434")
     p.add_argument("--requests", type=int, default=8)
@@ -180,7 +180,7 @@ def main(argv=None) -> int:
     p.add_argument("--treinar", action="store_true",
                    help="Treina LoRA antes de medir")
     p.add_argument("--modelo-base", default=None,
-                   help="Modelo base Hugging Face para o treino")
+                   help="Modelo base para o treino (ex.: Qwen/Qwen2.5-0.5B)")
     p.add_argument("--dataset", default=None, help="JSONL prompt/resposta")
     p.add_argument("--saida-modelo", default="tokvia-modelo-treinado")
     p.add_argument("--epocas", type=float, default=1.0)

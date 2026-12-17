@@ -4,8 +4,8 @@ Cópia do modelo que funciona no mercado de bibliotecas de modelos:
 biblioteca pública grátis atrai todo mundo; quem precisa de modelo
 privado e segurança paga assinatura (PRO, Team, Enterprise); rodar
 modelo paga GPU por hora/segundo (repasse, sem GPU própria). O
-diferencial Tokvia continua: 20% da economia medida, sem economia
-sem cobrança.
+diferencial Tokvia: cada modelo com etiqueta de custo medido.
+Economia antes/depois é informação para o cliente.
 
 Honestidade: pagamento ainda NÃO ativado. Este módulo só guarda a
 tabela e faz a conta da assinatura. Nada aqui cobra ninguém.

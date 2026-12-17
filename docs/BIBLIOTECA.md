@@ -10,7 +10,7 @@ núcleo continua o mesmo: medir de verdade e otimizar.
 1. **Kaggle mede e treina** na GPU grátis.
 2. **Tokvia otimiza e cataloga** com número real medido.
 3. **Replicate roda** por API, pagando por segundo de GPU (repasse).
-4. **Tokvia cobra 20%** da economia gerada pela otimização.
+4. **Receita Tokvia: assinaturas + GPU alugada.** Economia é informação.
 
 ## Catálogo de modelos (`dados/catalogo.json`)
 
@@ -84,6 +84,24 @@ repasse. A margem da Tokvia vem da otimização, não da hospedagem.
 Confira o preço por segundo na página do modelo antes de rodar.
 
 
+## Para quem é (`dados/publico.json`)
+
+Estratégia de atração: **grátis atrai desenvolvedor e universidade;
+empresa paga** modelo privado, segurança e economia provada.
+
+| Público | Gancho | Plano indicado |
+|---|---|---|
+| Desenvolvedores | biblioteca grátis, cada modelo com etiqueta de custo medido | Free — US$ 0 |
+| Startups | rode e treine sem comprar GPU (Kaggle grátis, Replicate por segundo) | PRO US$ 9/mês ou Team |
+| Empresas | modelos privados + economia provada antes/depois em dólar | Team — US$ 20/pessoa/mês |
+| Enterprise | segurança avançada, suporte, painel corporativo | sob consulta |
+| Laboratórios | medições reproduzíveis, benchmark aberto | Free — US$ 0 |
+| Universidades | grátis para pesquisa/ensino, receitas de treino prontas | Free — US$ 0 |
+
+```bash
+python3 tokvia.py publico
+```
+
 ## Planos e modelo de negócio (`dados/planos.json`)
 
 Biblioteca pública **grátis** atrai todo mundo; quem precisa de modelo
@@ -102,8 +120,8 @@ para medir e treinar; Replicate alugado por segundo para o cliente rodar
 (repasse, preço conferido na página do modelo). A Tokvia não tem GPU
 própria.
 
-**Diferencial Tokvia: 20% da economia** medida com a otimização, além da
-assinatura. Sem economia, sem cobrança dos 20%.
+**Receita Tokvia: só assinaturas + GPU alugada por hora.** A economia
+antes/depois é informação para o cliente, sem cobrança sobre ela.
 
 ```bash
 python3 tokvia.py planos

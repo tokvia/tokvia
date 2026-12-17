@@ -1,9 +1,5 @@
 {
   "aviso": "Pagamento ainda não ativado: planos e preços são a tabela fechada do modelo de negócio, mas nenhuma assinatura ou cobrança real é feita ainda (sem provedor de pagamento conectado).",
-  "diferencial": {
-    "descricao": "Além da assinatura, a Tokvia cobra 20% da economia medida com a otimização. Sem economia, sem cobrança dos 20%.",
-    "nome": "20% da economia"
-  },
   "gpu_por_hora": {
     "a_partir_de_usd_hora": 0.5,
     "como_funciona": "Começamos alugando GPU, sem comprar placa: Kaggle grátis para medir e treinar; Replicate alugado por segundo para o cliente rodar (repasse). A Tokvia não tem GPU própria. Preço do Replicate conferido na página do modelo; Kaggle dentro da cota dele.",
@@ -78,5 +74,6 @@
       "rotulo_preco": "Sob consulta",
       "slug": "enterprise"
     }
-  ]
+  ],
+  "receita": "Assinaturas Free/PRO/Team/Enterprise + GPU alugada por hora. Economia antes/depois é informação para o cliente, sem cobrança sobre ela."
 }

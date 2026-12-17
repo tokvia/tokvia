@@ -44,7 +44,6 @@ def aplicar_melhor_configuracao(
     timeout: float = 120.0,
     stream: bool = False,
     custo_hora_usd: float | None = None,
-    taxa_cobranca: float = tokvia.TAXA_COBRANCA_PADRAO,
     tokens_mes: float | None = None,
     db_path: str | Path | None = None,
 ) -> dict:
@@ -91,7 +90,6 @@ def aplicar_melhor_configuracao(
         economia = tokvia.calcular_economia(
             antes["tok_s_total"], melhor["tok_s_total"],
             float(custo_hora_usd), float(tokens_mes),
-            taxa_cobranca=taxa_cobranca,
         )
         economia["rotulo"] = ("projeção sobre tok/s medidos e custo/volume "
                               "informados pelo usuário")
@@ -150,8 +148,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-tokens", type=int, default=128)
     parser.add_argument("--custo-hora-usd", type=float, default=None)
     parser.add_argument("--tokens-mes", type=float, default=None)
-    parser.add_argument("--taxa-cobranca", type=float, default=tokvia.TAXA_COBRANCA_PADRAO,
-                        help="Percentual da economia cobrado pela Tokvia (padrão: 0.20)")
     parser.add_argument("--db", default="tokvia.db")
     parser.add_argument("--gerar-aplicar", default=None, metavar="ARQUIVO",
                         help="Gera o script de lançamento (ex.: aplicar.sh) "
@@ -171,7 +167,6 @@ def main(argv: list[str] | None = None) -> int:
             max_tokens=args.max_tokens,
             custo_hora_usd=args.custo_hora_usd,
             tokens_mes=args.tokens_mes,
-            taxa_cobranca=args.taxa_cobranca,
             db_path=args.db,
         )
     except tokvia.ErroEndpoint as exc:

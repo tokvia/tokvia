@@ -4,7 +4,7 @@
     "1. Kaggle treina na GPU grátis (cota semanal, sessão com tempo máximo)",
     "2. Modelo treinado é medido pela Tokvia e entra no catálogo com número real",
     "3. Replicate roda por API, pagando por segundo de GPU (repasse)",
-    "4. Tokvia cobra 20% da economia. Sem economia, sem cobrança."
+    "4. Receita Tokvia: assinaturas + GPU alugada por hora."
   ],
   "receitas": [
     {

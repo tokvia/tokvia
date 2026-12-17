@@ -248,13 +248,9 @@ $("btn-aplicar").addEventListener("click", (e) =>
       <div>Melhor configuração (concorrência ${esc(a.config_escolhida?.concurrency)}):
         <strong>${fmt(a.depois?.tok_s_total)} tok/s</strong>,
         latência média ${fmt(a.depois?.latencia_media_s, "s")}</div>
-      ${eco ? `<div class="eco">Economia bruta: US$ ${eco.economia_mes_usd}/mês
+      ${eco ? `<div class="eco">Economia projetada: US$ ${eco.economia_mes_usd}/mês
         (${eco.economia_pct}%) · US$ ${eco.economia_ano_usd}/ano</div>
-        <div>Cobrança Tokvia (${Math.round(eco.taxa_cobranca * 100)}% da economia):
-          US$ ${eco.cobranca_tokvia_mes_usd}/mês · US$ ${eco.cobranca_tokvia_ano_usd}/ano</div>
-        <div><strong>Economia líquida do cliente: US$ ${eco.economia_liquida_mes_usd}/mês
-          · US$ ${eco.economia_liquida_ano_usd}/ano</strong></div>
-        <div class="legenda">Sem economia, sem cobrança.</div>
+        <div class="legenda">Economia é informação para você: a Tokvia cobra assinatura + GPU alugada.</div>
         <div class="legenda">${esc(eco.rotulo)}</div>`
       : `<div class="legenda">Informe custo/hora e tokens/mês para ver a economia em dólar.</div>`}
       <div class="legenda">${esc(a.nota)}</div>`;
@@ -262,20 +258,18 @@ $("btn-aplicar").addEventListener("click", (e) =>
     mensagem("Agente concluiu e registrou a aplicação no histórico.", true);
   }));
 
-// Calculadora de pagamentos (simulação): economia -> 20% -> líquido.
+// Calculadora de pagamentos (simulação): fatura = assinatura + GPU.
 (function calculadoraPagamentos() {
-  const entrada = document.getElementById("p-economia");
+  const entrada = document.getElementById("p-valor");
   if (!entrada) return;
   const fmtUSD = (v) => v.toLocaleString("pt-BR",
     { style: "currency", currency: "USD" });
   const atualizar = () => {
-    const economia = Math.max(0, Number(entrada.value) || 0);
-    const cobranca = economia * 0.20;
-    document.getElementById("p-cobranca").textContent = fmtUSD(cobranca);
-    document.getElementById("p-liquido").textContent = fmtUSD(economia - cobranca);
-    document.getElementById("p-nota").textContent = economia > 0
-      ? "Simulação da conta. A fatura real sai do comando tokvia.py fatura."
-      : "Sem economia, sem cobrança: fatura US$ 0.";
+    const valor = Math.max(0, Number(entrada.value) || 0);
+    document.getElementById("p-total").textContent = fmtUSD(valor);
+    document.getElementById("p-nota").textContent = valor > 0
+      ? "Simulação da fatura. A fatura real sai do comando tokvia.py fatura."
+      : "Fatura US$ 0: nada a cobrar.";
   };
   entrada.addEventListener("input", atualizar);
   atualizar();
@@ -387,4 +381,18 @@ async function carregarPlanos() {
   $(id).addEventListener("input", atualizarContaPlanos));
 carregarPlanos().catch((erro) => {
   $("planos-cards").textContent = "Planos indisponíveis: " + (erro.message || erro);
+});
+
+// Para quem é: público -> plano indicado -> gancho.
+async function carregarPublico() {
+  const r = await api("/api/publico");
+  $("publico-cards").innerHTML = (r.publico.publicos || []).map((p) => `
+    <div class="bib-card">
+      <span class="bib-selo ${p.plano === "free" ? "medido" : "aguardando"}">${esc(p.nome.toUpperCase())}</span>
+      <div class="meta">${esc(p.gancho)}</div>
+      <div class="nota">Plano indicado: <strong>${esc(p.plano_rotulo)}</strong></div>
+    </div>`).join("");
+}
+carregarPublico().catch((erro) => {
+  $("publico-cards").textContent = "Indisponível: " + (erro.message || erro);
 });

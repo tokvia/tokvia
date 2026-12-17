@@ -13,6 +13,7 @@ API:
     GET  /api/catalogo            biblioteca de modelos otimizados
     GET  /api/treinamento         receitas e conjuntos de dados
     GET  /api/planos              planos Free/PRO/Team/Enterprise + GPU/hora
+    GET  /api/publico             para quem é (público -> plano -> gancho)
     POST /api/relatorio           economia em dólar (antes/depois)
 
 A chave de API do endpoint medido vem só da variável de ambiente
@@ -34,7 +35,7 @@ sys.path.insert(0, str(RAIZ))
 
 import agent  # noqa: E402
 import tokvia  # noqa: E402
-from backend import catalogo, db, planos, treinamento  # noqa: E402
+from backend import catalogo, db, planos, publico, treinamento  # noqa: E402
 
 FRONTEND = RAIZ / "frontend"
 ARQUIVOS_ESTATICOS = {
@@ -131,6 +132,8 @@ class HandlerTokvia(BaseHTTPRequestHandler):
                                     "treinamento": treinamento.carregar()})
         if rota.path == "/api/planos":
             return self._json(200, {"ok": True, "planos": planos.carregar()})
+        if rota.path == "/api/publico":
+            return self._json(200, {"ok": True, "publico": publico.carregar()})
         if rota.path == "/api/saude":
             return self._json(200, {"ok": True, "servico": "tokvia",
                                     "versao": tokvia.VERSAO})
@@ -194,7 +197,6 @@ class HandlerTokvia(BaseHTTPRequestHandler):
             timeout=_numero(dados.get("timeout"), 120.0),
             stream=bool(dados.get("stream")),
             custo_hora_usd=_numero(dados.get("custo_hora_usd")),
-            taxa_cobranca=_numero(dados.get("taxa_cobranca"), tokvia.TAXA_COBRANCA_PADRAO),
             tokens_mes=_numero(dados.get("tokens_mes")),
             db_path=self.server.db_path,
         )
@@ -222,8 +224,7 @@ class HandlerTokvia(BaseHTTPRequestHandler):
             raise ValueError(
                 "Informe 'tok_s_antes'/'tok_s_depois' ou 'antes_id'/'depois_id'.")
         economia = tokvia.calcular_economia(
-            tok_antes, tok_depois, custo, tokens_mes,
-            taxa_cobranca=_numero(dados.get("taxa_cobranca"), tokvia.TAXA_COBRANCA_PADRAO))
+            tok_antes, tok_depois, custo, tokens_mes)
         economia["rotulo"] = ("projeção sobre tok/s medidos e custo/volume "
                               "informados pelo usuário")
         self._json(200, {"ok": True, "economia": economia,

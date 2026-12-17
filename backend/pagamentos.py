@@ -1,7 +1,7 @@
-"""Pagamentos Tokvia: fatura dos 20% da economia, sem cobrança surpresa.
+"""Pagamentos Tokvia: fatura da assinatura e da GPU alugada.
 
-Modelo fechado: a Tokvia cobra 20% da economia medida. Sem economia,
-sem cobrança (fatura US$ 0, nada é enviado a provedor nenhum).
+Receita Tokvia: assinaturas Free/PRO/Team/Enterprise + GPU alugada
+por hora. Fatura de US$ 0 não é enviada a provedor nenhum.
 
 Provedores preparados (adaptadores que só montam a requisição):
 - Asaas: Pix, boleto e cartão no Brasil.
@@ -59,19 +59,17 @@ METODOS_ROTULO = {
 }
 
 
-def gerar_fatura(economia_mensal_usd: float, provedor: str = "asaas",
-                 metodo: str = "pix", taxa_cobranca: float | None = None,
+def gerar_fatura(valor_usd: float, provedor: str = "asaas",
+                 metodo: str = "pix",
+                 descricao: str = "Tokvia — assinatura do mês",
                  moeda: str | None = None, cambio: float | None = None,
                  cliente: str = "cliente-exemplo",
                  cliente_email: str = "cliente@exemplo.com",
                  vencimento_dias: int = 7) -> dict:
-    """Monta a fatura dos 20% a partir da economia mensal medida (US$).
+    """Monta a fatura (assinatura/GPU) a partir do valor em US$.
 
-    Reutiliza tokvia.calcular_cobranca (a mesma conta do relatório):
-    economia zero ou negativa gera fatura de US$ 0.
+    Valor zero ou negativo gera fatura de US$ 0 (nada a cobrar).
     """
-    import tokvia  # import tardio: tokvia.py importa este módulo na CLI
-
     if provedor not in PROVEDORES:
         raise ValueError(
             f"Provedor desconhecido: {provedor}. "
@@ -83,24 +81,17 @@ def gerar_fatura(economia_mensal_usd: float, provedor: str = "asaas",
             f"Métodos: {', '.join(info['metodos'])}.")
     if cambio is not None and cambio <= 0:
         raise ValueError("câmbio precisa ser maior que zero.")
-    taxa = tokvia.TAXA_COBRANCA_PADRAO if taxa_cobranca is None else taxa_cobranca
-    cobranca_usd = tokvia.calcular_cobranca(economia_mensal_usd, taxa)
+    cobranca_usd = round(float(valor_usd), 2) if valor_usd > 0 else 0.0
     moeda = (moeda or info["moeda_padrao"]).upper()
     if moeda == "USD":
         valor = cobranca_usd
     elif cambio:
         valor = round(cobranca_usd * cambio, 2)
     else:
-        # Sem câmbio informado não inventamos conversão: o valor fica em
-        # dólar e a fatura avisa que falta converter antes de cobrar.
         valor = cobranca_usd
     return {
-        "descricao": "Tokvia — 20% da economia de inferência do mês",
-        "economia_mensal_usd": round(float(economia_mensal_usd), 2),
-        "taxa_cobranca": taxa,
-        "cobranca_usd": cobranca_usd,
-        "economia_liquida_cliente_usd": round(
-            float(economia_mensal_usd) - cobranca_usd, 2),
+        "descricao": descricao,
+        "valor_usd": cobranca_usd,
         "provedor": provedor,
         "provedor_rotulo": info["rotulo"],
         "metodo": metodo,
@@ -186,12 +177,12 @@ def chave_configurada(provedor: str) -> bool:
 def enviar_fatura(fatura: dict, confirmacao: str) -> dict:
     """Envia a cobrança ao provedor. Exige confirmação digitada e chave.
 
-    Sem economia (fatura US$ 0) não envia nada. A chave vem só do
+    Fatura US$ 0 não envia nada. A chave vem só do
     ambiente e nunca é salva nem logada.
     """
     if fatura["nada_a_cobrar"]:
         return {"enviado": False, "simulacao": False,
-                "motivo": "Sem economia, sem cobrança: fatura US$ 0, nada enviado."}
+                "motivo": "Fatura US$ 0: nada a cobrar, nada enviado."}
     if confirmacao != "COBRAR":
         return {"enviado": False, "simulacao": True,
                 "motivo": "Confirmação não digitada (COBRAR): nada enviado, só simulação."}

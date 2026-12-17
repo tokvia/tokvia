@@ -5,8 +5,8 @@ salva, logada ou exibida. Sem chave, nada é executado e nada é fingido:
 o CLI explica como ativar.
 
 Custo: o Replicate cobra por segundo de GPU do modelo escolhido. Esse
-custo é repasse — a margem da Tokvia vem da otimização (20% da
-economia), não da hospedagem. Confira o preço por segundo na página do
+custo é repasse — a receita da Tokvia é assinatura + GPU alugada,
+não margem sobre a economia do cliente. Confira o preço por segundo na página do
 modelo antes de rodar.
 """
 

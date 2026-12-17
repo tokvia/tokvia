@@ -184,8 +184,8 @@ class TestApi(BaseComServidores):
         self.assertEqual(status, 200, corpo)
         eco = json.loads(corpo)["economia"]
         self.assertEqual(eco["economia_mes_usd"], 100.0)
-        self.assertEqual(eco["cobranca_tokvia_mes_usd"], 20.0)
-        self.assertEqual(eco["economia_liquida_mes_usd"], 80.0)
+        for chave in eco:
+            self.assertNotIn("cobranca", chave)
 
     def test_erros_claros(self):
         status, corpo = pedir(self.base + "/api/medir", {"url": "", "model": ""})

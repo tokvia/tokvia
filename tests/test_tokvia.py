@@ -48,27 +48,15 @@ class TestLogicaPura(unittest.TestCase):
         with self.assertRaises(ValueError):
             tokvia.calcular_economia(0, 200, 2.0, 1000)
 
-    def test_cobranca_20_por_cento_da_economia(self):
+    def test_economia_e_so_informacao_sem_cobranca(self):
+        # Receita Tokvia: assinaturas + GPU alugada. Nada é cobrado
+        # sobre a economia; o relatório só informa antes/depois.
         eco = tokvia.calcular_economia(100, 200, 2.0, 36_000_000)
-        self.assertEqual(eco["taxa_cobranca"], 0.20)
-        self.assertEqual(eco["cobranca_tokvia_mes_usd"], 20.0)
-        self.assertEqual(eco["cobranca_tokvia_ano_usd"], 240.0)
-        self.assertEqual(eco["economia_liquida_mes_usd"], 80.0)
-        self.assertEqual(eco["economia_liquida_ano_usd"], 960.0)
-
-    def test_sem_economia_sem_cobranca(self):
-        eco = tokvia.calcular_economia(200, 100, 2.0, 36_000_000)
-        self.assertLess(eco["economia_mes_usd"], 0)
-        self.assertEqual(eco["cobranca_tokvia_mes_usd"], 0.0)
-        eco_zero = tokvia.calcular_economia(100, 100, 2.0, 36_000_000)
-        self.assertEqual(eco_zero["cobranca_tokvia_mes_usd"], 0.0)
-
-    def test_taxa_configuravel(self):
-        eco = tokvia.calcular_economia(100, 200, 2.0, 36_000_000, taxa_cobranca=0.10)
-        self.assertEqual(eco["cobranca_tokvia_mes_usd"], 10.0)
-        self.assertEqual(eco["economia_liquida_mes_usd"], 90.0)
-        with self.assertRaises(ValueError):
-            tokvia.calcular_economia(100, 200, 2.0, 1000, taxa_cobranca=1.5)
+        self.assertEqual(eco["economia_mes_usd"], 100.0)
+        self.assertEqual(eco["economia_ano_usd"], 1200.0)
+        for chave in eco:
+            self.assertNotIn("cobranca", chave)
+            self.assertNotIn("taxa", chave)
 
     def test_economia_negativa_quando_piora(self):
         eco = tokvia.calcular_economia(200, 100, 2.0, 36_000_000)
