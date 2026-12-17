@@ -1426,7 +1426,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser(
         "planos",
-        help="Planos Free/PRO/Team/Enterprise, GPU por hora e os 20% "
+        help="Planos Free/PRO/Team/Enterprise, GPU por hora e os 20%% "
              "(pagamento ainda não ativado, nada é cobrado)")
     p.add_argument("--plano", choices=["free", "pro", "team", "enterprise"],
                    default=None, help="Calcular a assinatura deste plano")
