@@ -1,8 +1,9 @@
-# Biblioteca Tokvia: modelos otimizados e treinamento
+# Biblioteca Tokvia: eficiência computacional
 
-A Tokvia é a biblioteca de modelos **provados e baratos de rodar** e de
-**receitas de treinamento** prontas. O núcleo continua o mesmo: medir de
-verdade, otimizar e cobrar **20% da economia** (sem economia, sem cobrança).
+A Tokvia é a biblioteca de **eficiência computacional**: cada modelo com
+**etiqueta de custo** medido de verdade (tok/s, custo por 1M tokens quando
+há custo/hora informado), mais **receitas de treinamento** prontas. O
+núcleo continua o mesmo: medir de verdade e otimizar.
 
 ## O fluxo
 
@@ -81,3 +82,34 @@ Sem o token, o comando explica como ativar e **não executa nada**.
 O Replicate cobra por segundo de GPU do modelo escolhido: isso é
 repasse. A margem da Tokvia vem da otimização, não da hospedagem.
 Confira o preço por segundo na página do modelo antes de rodar.
+
+
+## Planos e modelo de negócio (`dados/planos.json`)
+
+Biblioteca pública **grátis** atrai todo mundo; quem precisa de modelo
+privado e segurança paga assinatura:
+
+| Plano | Preço | Inclui |
+|---|---|---|
+| **Free** | US$ 0 | biblioteca pública com etiqueta de custo, medições, receitas, Kaggle grátis |
+| **PRO** | US$ 9/mês | limites maiores, modelos privados, créditos para rodar por API |
+| **Team** | US$ 20/pessoa/mês | modelos privados da empresa, segurança, controle de acesso |
+| **Enterprise** | sob consulta | segurança avançada, suporte, painel corporativo |
+
+**Aluguel de GPU por hora** a partir de **US$ 0,50/hora** (tabela de
+referência). **Começamos alugando GPU, sem comprar placa:** Kaggle grátis
+para medir e treinar; Replicate alugado por segundo para o cliente rodar
+(repasse, preço conferido na página do modelo). A Tokvia não tem GPU
+própria.
+
+**Diferencial Tokvia: 20% da economia** medida com a otimização, além da
+assinatura. Sem economia, sem cobrança dos 20%.
+
+```bash
+python3 tokvia.py planos
+python3 tokvia.py planos --plano team --pessoas 5 --horas-gpu 10
+```
+
+**Pagamento ainda não ativado:** planos e preços são a tabela fechada do
+modelo de negócio, mas nenhuma assinatura ou cobrança real é feita ainda
+(sem provedor de pagamento conectado). A conta acima é simulação.

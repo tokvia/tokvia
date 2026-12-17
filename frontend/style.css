@@ -105,3 +105,15 @@ footer{padding:0 18px 22px;color:var(--muted);font-size:12px}
 .bib-selo.medido{background:rgba(61,220,132,.15);color:var(--verde)}
 .bib-selo.aguardando{background:rgba(255,138,61,.15);color:var(--laranja)}
 .bib-limites{color:var(--muted);font-size:12px;line-height:1.6;margin:12px 0 0}
+
+.planos{margin:16px 18px 4px;background:var(--grafite);border:1px solid var(--salmao);
+  border-radius:10px;padding:16px}
+.planos h2{margin:0 0 6px;color:var(--salmao)}
+.plano-preco{color:var(--salmao);font-weight:800;font-size:22px;margin:2px 0 6px}
+.plano-inclui{margin:8px 0 0;padding-left:18px;color:var(--muted);
+  font-size:13px;line-height:1.6}
+.planos-conta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:12px;margin-top:14px;align-items:end}
+.planos-conta label{display:flex;flex-direction:column;gap:4px;
+  font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--salmao)}
+.planos .aviso-pagamento{margin-top:12px;color:var(--muted);line-height:1.5}

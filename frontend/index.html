@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tokvia — biblioteca de modelos otimizados e de treinamento</title>
+<title>Tokvia — biblioteca de eficiência computacional</title>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
       <rect x="26" y="6"  width="7" height="7" fill="#ffffff"/>
     </svg>
     <span class="nome">Tokvia</span>
-    <span class="subtitulo">Biblioteca de modelos otimizados e de treinamento — medições reais</span>
+    <span class="subtitulo">Biblioteca de eficiência computacional — cada modelo com etiqueta de custo medido</span>
   </div>
   <div class="atualizado" id="atualizado">carregando…</div>
 </header>
@@ -71,7 +71,7 @@
 
 
 <section class="biblioteca" id="biblioteca">
-  <h2>Biblioteca de modelos otimizados</h2>
+  <h2>Biblioteca de eficiência computacional</h2>
   <p class="bib-explica"><strong>Kaggle</strong> mede e treina na GPU grátis ·
      <strong>Tokvia</strong> otimiza, cataloga com número real e cobra 20% da economia ·
      <strong>Replicate</strong> roda por API, pagando por segundo de GPU (repasse).
@@ -104,6 +104,33 @@
   </div>
   <div class="bib-cards" id="treino-cards">carregando receitas…</div>
   <p class="bib-limites" id="treino-limites"></p>
+</section>
+
+<section class="planos" id="planos">
+  <h2>Planos</h2>
+  <p class="bib-explica">Biblioteca pública <strong>grátis</strong>. Quem quer guardar
+     modelo privado e com segurança paga assinatura. Rodar modelo paga GPU por
+     hora (repasse). E o diferencial Tokvia continua: <strong>20% da economia</strong>
+     medida — sem economia, sem cobrança dos 20%.</p>
+  <div class="bib-cards" id="planos-cards">carregando planos…</div>
+  <div class="planos-conta">
+    <label>Plano
+      <select id="pl-plano">
+        <option value="free">Free — US$ 0</option>
+        <option value="pro">PRO — US$ 9/mês</option>
+        <option value="team" selected>Team — US$ 20/pessoa/mês</option>
+        <option value="enterprise">Enterprise — sob consulta</option>
+      </select>
+    </label>
+    <label>Pessoas
+      <input id="pl-pessoas" type="number" min="1" step="1" value="5">
+    </label>
+    <div class="calc-linha"><span>Assinatura mensal (simulação)</span>
+      <strong id="pl-total">US$ 100,00</strong></div>
+  </div>
+  <p class="bib-limites" id="planos-gpu">Começamos alugando GPU, sem comprar placa: Kaggle grátis para medir e treinar; Replicate alugado por segundo para o cliente rodar (repasse). A Tokvia não tem GPU própria.</p>
+  <p class="aviso-pagamento" id="planos-aviso">Pagamento ainda não ativado:
+     nenhuma assinatura ou cobrança real é feita por aqui.</p>
 </section>
 
 <section class="pagamentos" id="pagamentos">

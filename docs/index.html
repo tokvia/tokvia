@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tokvia — Biblioteca de Modelos Otimizados e de Treinamento de IA</title>
-<meta name="description" content="Tokvia é a biblioteca open source de modelos otimizados e de treinamento de IA: Kaggle mede e treina na GPU grátis, Replicate roda por API, Tokvia otimiza e cobra 20% da economia.">
-<meta name="keywords" content="Tokvia, biblioteca de modelos, treinamento LoRA QLoRA fine-tuning, Kaggle, Replicate, otimização de inferência, GPU, Ollama, vLLM, benchmark, open source">
-<meta property="og:title" content="Tokvia — Biblioteca de Modelos Otimizados e de Treinamento">
+<title>Tokvia — Biblioteca de Eficiência Computacional</title>
+<meta name="description" content="Tokvia é a biblioteca de eficiência computacional: cada modelo com etiqueta de custo medido. Biblioteca pública grátis, planos PRO, Team e Enterprise, GPU por hora e 20% da economia.">
+<meta name="keywords" content="Tokvia, eficiência computacional, biblioteca de modelos, custo por token, treinamento LoRA QLoRA, Kaggle, Replicate, GPU por hora, planos, open source">
+<meta property="og:title" content="Tokvia — Biblioteca de Eficiência Computacional">
 <meta property="og:description" content="O agente que aplica a melhor configuração do seu modelo de IA e prova a economia em dólar. Open source.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tokvia.github.io/tokvia/">
@@ -64,6 +64,9 @@ pre{background:#0d0d13;border:1px solid #262633;border-radius:10px;padding:16px;
 .meta{color:#a8a8b8;font-size:12px;margin:4px 0 8px;line-height:1.5}
 .numero{color:#ff9e7a;font-weight:800;font-size:22px}
 .nota{color:#9a9aab;font-size:12px;line-height:1.5;margin-top:8px}
+.plano-preco{color:#ff9e7a;font-weight:800;font-size:22px;margin:2px 0 6px}
+.plano-inclui{margin:8px 0 0;padding-left:18px;color:#a8a8b8;font-size:13px;line-height:1.6}
+.calc select{background:#0d0d13;color:#f2f2f5;border:1px solid #33333f;border-radius:8px;padding:11px;font-size:16px}
 footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1px solid #23232c}
 @media(max-width:640px){.bar-row{grid-template-columns:100px 1fr 84px}.top nav{display:none}}
 </style>
@@ -72,11 +75,11 @@ footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1p
 <header class="top">
   <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="sal"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="sal"></i><i></i><i></i><i></i></div>
   <div class="brand">Tok<span>via</span></div>
-  <nav><a href="#biblioteca">Biblioteca</a><a href="#treinamento">Treinamento</a><a href="#como">Como funciona</a><a href="#medicao">Medição real</a><a href="#pagamentos">Pagamentos</a><a href="#instalar">Instalar</a><a href="https://github.com/tokvia/tokvia">GitHub</a></nav>
+  <nav><a href="#biblioteca">Biblioteca</a><a href="#treinamento">Treinamento</a><a href="#como">Como funciona</a><a href="#medicao">Medição real</a><a href="#planos">Planos</a><a href="#pagamentos">Pagamentos</a><a href="#instalar">Instalar</a><a href="https://github.com/tokvia/tokvia">GitHub</a></nav>
 </header>
 <main class="wrap">
-  <h1>Biblioteca de modelos <span class="pink">otimizados</span> e de <span class="sal">treinamento</span> de IA.</h1>
-  <p class="sub">A Tokvia cataloga modelos com velocidade e custo medidos de verdade e receitas de treinamento prontas: o Kaggle mede e treina na GPU grátis, o Replicate roda por API e o agente Tokvia aplica a melhor configuração. <strong>20% da economia. Sem economia, sem cobrança.</strong></p>
+  <h1>Biblioteca de <span class="pink">eficiência</span> <span class="sal">computacional</span>.</h1>
+  <p class="sub">Cada modelo com etiqueta de custo: velocidade e preço medidos de verdade, para você escolher o mais barato que resolve. Biblioteca pública grátis; modelo privado e segurança nos planos pagos. O Kaggle mede e treina na GPU grátis, o Replicate roda por API e o agente Tokvia aplica a melhor configuração. <strong>20% da economia. Sem economia, sem cobrança.</strong></p>
   <div class="cta">
     <a class="btn" href="https://github.com/tokvia/tokvia">Ver no GitHub</a>
     <a class="btn alt" href="#instalar">Instalar em 1 minuto</a>
@@ -85,13 +88,13 @@ footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1p
   <section class="kpis">
     <div class="kpi"><b>20%</b><span>da economia gerada, só se economizar</span></div>
     <div class="kpi"><b>0</b><span>dependências: Python puro, sem pip install</span></div>
-    <div class="kpi"><b>66</b><span>testes automatizados passando</span></div>
+    <div class="kpi"><b>76</b><span>testes automatizados passando</span></div>
     <div class="kpi"><b>Apache 2.0</b><span>open source de verdade</span></div>
   </section>
 
 
   <section class="card" id="biblioteca">
-    <h2>Biblioteca de modelos otimizados</h2>
+    <h2>Biblioteca de eficiência computacional</h2>
     <p><strong>Kaggle</strong> mede e treina na GPU grátis · <strong>Tokvia</strong> otimiza,
        cataloga com número real e cobra 20% da economia · <strong>Replicate</strong> roda
        por API, pagando por segundo de GPU (repasse). Modelo sem medição fica
@@ -142,6 +145,32 @@ footer{color:#8b8b9c;font-size:13px;text-align:center;padding:26px;border-top:1p
     </div>
   </section>
 
+  <section class="card" id="planos">
+    <h2>Planos</h2>
+    <p>Biblioteca pública <strong>grátis</strong>. Quem quer guardar modelo privado
+       e com segurança paga assinatura. Rodar modelo paga GPU por hora (repasse).
+       E o diferencial Tokvia continua: <strong>20% da economia</strong> medida —
+       sem economia, sem cobrança dos 20%.</p>
+    <div class="bib-cards" style="margin-top:16px"><div class="bib-card"><span class="bib-selo medido">FREE</span><div class="plano-preco">US$ 0</div><div class="meta">Quem quer conhecer e usar a biblioteca pública.</div><ul class="plano-inclui"><li>Biblioteca pública de modelos com etiqueta de custo</li><li>Medições públicas de eficiência (tok/s e custo medidos)</li><li>Receitas de treinamento LoRA/QLoRA</li><li>Medir e treinar na GPU grátis do Kaggle</li></ul></div><div class="bib-card"><span class="bib-selo aguardando">PRO</span><div class="plano-preco">US$ 9/mês</div><div class="meta">Quem usa muito e quer guardar os próprios modelos.</div><ul class="plano-inclui"><li>Tudo do Free, com limites maiores</li><li>Modelos privados (só você vê)</li><li>Créditos mensais para rodar modelo por API</li><li>Histórico de medições e otimizações</li></ul></div><div class="bib-card"><span class="bib-selo aguardando">TEAM</span><div class="plano-preco">US$ 20/pessoa/mês</div><div class="meta">Empresa que guarda modelo privado com segurança.</div><ul class="plano-inclui"><li>Modelos privados da empresa</li><li>Segurança e controle de acesso por pessoa</li><li>Biblioteca interna da equipe com etiqueta de custo</li><li>Relatório de economia da equipe (antes/depois em dólar)</li></ul></div><div class="bib-card"><span class="bib-selo aguardando">ENTERPRISE</span><div class="plano-preco">Sob consulta</div><div class="meta">Empresa grande, com exigência de segurança e suporte.</div><ul class="plano-inclui"><li>Segurança avançada e controle de acesso completo</li><li>Suporte e integração dedicados</li><li>Painel corporativo de eficiência e economia</li><li>Contrato e fatura no formato da empresa</li></ul></div></div>
+    <div class="calc">
+      <label>Plano
+        <select id="pl-plano">
+          <option value="0">Free — US$ 0</option>
+          <option value="9">PRO — US$ 9/mês</option>
+          <option value="20" selected>Team — US$ 20/pessoa/mês</option>
+          <option value="">Enterprise — sob consulta</option>
+        </select>
+      </label>
+      <label>Pessoas
+        <input id="pl-pessoas" type="number" min="1" step="1" value="5">
+      </label>
+      <div class="saida"><span>Assinatura mensal (simulação)</span>
+        <strong id="pl-total">US$ 100,00/mês</strong></div>
+    </div>
+    <p class="note">Aluguel de GPU por hora a partir de US$ 0,50/hora (tabela de referência). Começamos alugando GPU, sem comprar placa: Kaggle grátis para medir e treinar; Replicate alugado por segundo para o cliente rodar (repasse). A Tokvia não tem GPU própria. Preço do Replicate conferido na página do modelo; Kaggle dentro da cota dele.</p>
+    <p class="note">Pagamento ainda não ativado: planos e preços são a tabela fechada do modelo de negócio, mas nenhuma assinatura ou cobrança real é feita ainda (sem provedor de pagamento conectado).</p>
+  </section>
+
   <section class="card" id="pagamentos">
     <h2>Pagamentos</h2>
     <p>Você paga <strong>20% da economia</strong> medida no mês, em fatura mensal. Sem economia, sem cobrança.</p>
@@ -168,7 +197,7 @@ python3 server.py   # painel em http://127.0.0.1:8765</pre>
     <p class="note">Para medir um modelo real: <code>python3 tokvia.py medir --url http://localhost:11434/v1 --model llama3.1</code></p>
   </section>
 </main>
-<footer>Tokvia — biblioteca de modelos otimizados e de treinamento de IA, open source. Feito no Brasil.</footer>
+<footer>Tokvia — biblioteca de eficiência computacional, open source. Feito no Brasil.</footer>
 <script>
 (function () {
   var entrada = document.getElementById("p-economia");
@@ -202,6 +231,24 @@ python3 server.py   # painel em http://127.0.0.1:8765</pre>
       c.style.display = (!metodo.value || c.dataset.metodo === metodo.value) ? "" : "none";
     });
   });
+})();
+
+(function () {
+  var plano = document.getElementById("pl-plano");
+  var pessoas = document.getElementById("pl-pessoas");
+  var fmt = function (v) {
+    return v.toLocaleString("pt-BR", { style: "currency", currency: "USD" });
+  };
+  var atualizar = function () {
+    var total = document.getElementById("pl-total");
+    if (plano.value === "") { total.textContent = "sob consulta"; return; }
+    var preco = Number(plano.value);
+    var n = Math.max(1, Math.floor(Number(pessoas.value) || 1));
+    total.textContent = fmt(preco === 20 ? preco * n : preco) + "/mês";
+  };
+  plano.addEventListener("input", atualizar);
+  pessoas.addEventListener("input", atualizar);
+  atualizar();
 })();
 </script>
 </body>

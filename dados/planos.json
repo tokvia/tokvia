@@ -1,0 +1,82 @@
+{
+  "aviso": "Pagamento ainda não ativado: planos e preços são a tabela fechada do modelo de negócio, mas nenhuma assinatura ou cobrança real é feita ainda (sem provedor de pagamento conectado).",
+  "diferencial": {
+    "descricao": "Além da assinatura, a Tokvia cobra 20% da economia medida com a otimização. Sem economia, sem cobrança dos 20%.",
+    "nome": "20% da economia"
+  },
+  "gpu_por_hora": {
+    "a_partir_de_usd_hora": 0.5,
+    "como_funciona": "Começamos alugando GPU, sem comprar placa: Kaggle grátis para medir e treinar; Replicate alugado por segundo para o cliente rodar (repasse). A Tokvia não tem GPU própria. Preço do Replicate conferido na página do modelo; Kaggle dentro da cota dele.",
+    "referencias": [
+      {
+        "preco": "Grátis, dentro da cota semanal do Kaggle",
+        "uso": "Medir e treinar (Kaggle)"
+      },
+      {
+        "preco": "Por segundo de GPU, repasse; referência a partir de US$ 0,50/hora conforme a placa",
+        "uso": "Rodar modelo por API (Replicate)"
+      }
+    ],
+    "rotulo": "Aluguel de GPU por hora a partir de US$ 0,50/hora (tabela de referência)"
+  },
+  "moeda": "USD",
+  "pagamento_ativado": false,
+  "planos": [
+    {
+      "inclui": [
+        "Biblioteca pública de modelos com etiqueta de custo",
+        "Medições públicas de eficiência (tok/s e custo medidos)",
+        "Receitas de treinamento LoRA/QLoRA",
+        "Medir e treinar na GPU grátis do Kaggle"
+      ],
+      "nome": "Free",
+      "para_quem": "Quem quer conhecer e usar a biblioteca pública.",
+      "por_pessoa": false,
+      "preco_mensal_usd": 0,
+      "rotulo_preco": "US$ 0",
+      "slug": "free"
+    },
+    {
+      "inclui": [
+        "Tudo do Free, com limites maiores",
+        "Modelos privados (só você vê)",
+        "Créditos mensais para rodar modelo por API",
+        "Histórico de medições e otimizações"
+      ],
+      "nome": "PRO",
+      "para_quem": "Quem usa muito e quer guardar os próprios modelos.",
+      "por_pessoa": false,
+      "preco_mensal_usd": 9,
+      "rotulo_preco": "US$ 9/mês",
+      "slug": "pro"
+    },
+    {
+      "inclui": [
+        "Modelos privados da empresa",
+        "Segurança e controle de acesso por pessoa",
+        "Biblioteca interna da equipe com etiqueta de custo",
+        "Relatório de economia da equipe (antes/depois em dólar)"
+      ],
+      "nome": "Team",
+      "para_quem": "Empresa que guarda modelo privado com segurança.",
+      "por_pessoa": true,
+      "preco_mensal_usd": 20,
+      "rotulo_preco": "US$ 20/pessoa/mês",
+      "slug": "team"
+    },
+    {
+      "inclui": [
+        "Segurança avançada e controle de acesso completo",
+        "Suporte e integração dedicados",
+        "Painel corporativo de eficiência e economia",
+        "Contrato e fatura no formato da empresa"
+      ],
+      "nome": "Enterprise",
+      "para_quem": "Empresa grande, com exigência de segurança e suporte.",
+      "por_pessoa": true,
+      "preco_mensal_usd": null,
+      "rotulo_preco": "Sob consulta",
+      "slug": "enterprise"
+    }
+  ]
+}

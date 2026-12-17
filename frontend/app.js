@@ -349,3 +349,42 @@ $("treino-metodo").addEventListener("input", renderTreinamento);
 carregarBiblioteca().catch((erro) => {
   $("bib-cards").textContent = "Catálogo indisponível: " + (erro.message || erro);
 });
+
+// Planos (Free/PRO/Team/Enterprise + GPU/hora). Pagamento não ativado:
+// a conta abaixo é simulação, nada é cobrado.
+const planosDados = { lista: [] };
+function renderPlanos() {
+  $("planos-cards").innerHTML = planosDados.lista.map((p) => `
+    <div class="bib-card">
+      <span class="bib-selo ${p.slug === "free" ? "medido" : "aguardando"}">${esc(p.nome.toUpperCase())}</span>
+      <div class="plano-preco">${esc(p.rotulo_preco)}</div>
+      <div class="meta">${esc(p.para_quem)}</div>
+      <ul class="plano-inclui">${p.inclui.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+    </div>`).join("");
+  atualizarContaPlanos();
+}
+function atualizarContaPlanos() {
+  const plano = planosDados.lista.find((p) => p.slug === $("pl-plano").value);
+  const pessoas = Math.max(1, Math.floor(Number($("pl-pessoas").value) || 1));
+  if (!plano || plano.preco_mensal_usd === null) {
+    $("pl-total").textContent = "sob consulta";
+    return;
+  }
+  const total = plano.por_pessoa ? plano.preco_mensal_usd * pessoas
+                                 : plano.preco_mensal_usd;
+  $("pl-total").textContent = total.toLocaleString("pt-BR",
+    { style: "currency", currency: "USD" }) + "/mês";
+}
+async function carregarPlanos() {
+  const r = await api("/api/planos");
+  planosDados.lista = r.planos.planos || [];
+  const gpu = r.planos.gpu_por_hora || {};
+  $("planos-gpu").textContent = (gpu.rotulo || "") + ". " + (gpu.como_funciona || "");
+  $("planos-aviso").textContent = r.planos.aviso || $("planos-aviso").textContent;
+  renderPlanos();
+}
+["pl-plano", "pl-pessoas"].forEach((id) =>
+  $(id).addEventListener("input", atualizarContaPlanos));
+carregarPlanos().catch((erro) => {
+  $("planos-cards").textContent = "Planos indisponíveis: " + (erro.message || erro);
+});

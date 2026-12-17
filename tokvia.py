@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tokvia — biblioteca de modelos otimizados e de treinamento de IA.
+"""Tokvia — biblioteca de eficiência computacional.
 
 Catálogo de modelos medidos de verdade, receitas de treinamento
 (LoRA/QLoRA) para a GPU grátis do Kaggle, execução por API no
@@ -36,7 +36,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSAO = "0.5.0"
+VERSAO = "0.6.0"
 # Modelo de receita Tokvia: 20% da economia. Sem economia, sem cobrança.
 TAXA_COBRANCA_PADRAO = 0.20
 PROMPT_PADRAO = "Explique em duas frases o que é inferência de IA."
@@ -1219,6 +1219,36 @@ def cmd_rodar(args) -> int:
     return 0 if resultado.get("status") == "succeeded" else 2
 
 
+def cmd_planos(args) -> int:
+    """Planos da biblioteca: Free, PRO, Team, Enterprise + GPU/hora + 20%."""
+    from backend import planos
+
+    dados = planos.carregar()
+    print("Planos Tokvia — biblioteca de eficiência computacional")
+    print("Cada modelo com etiqueta de custo medido. Biblioteca pública "
+          "grátis; modelo privado e segurança são pagos.\n")
+    for plano in dados["planos"]:
+        print(f"[{plano['nome']}] {plano['rotulo_preco']} — {plano['para_quem']}")
+        for item in plano["inclui"]:
+            print(f"         - {item}")
+    gpu = dados["gpu_por_hora"]
+    print(f"\n{gpu['rotulo']}")
+    print(gpu["como_funciona"])
+    for ref in gpu["referencias"]:
+        print(f"- {ref['uso']}: {ref['preco']}")
+    print(f"\nDiferencial Tokvia: {dados['diferencial']['nome']}. "
+          f"{dados['diferencial']['descricao']}")
+    if args.plano:
+        conta = planos.calcular_assinatura(dados, args.plano, args.pessoas)
+        print(f"\nConta da assinatura (simulação, nada é cobrado): "
+              f"{conta['rotulo']}")
+    if args.horas_gpu is not None:
+        print("Conta da GPU (referência, nada é cobrado): "
+              + planos.estimar_gpu(dados, args.horas_gpu)["rotulo"])
+    print(f"\n{dados['aviso']}")
+    return 0
+
+
 # --------------------------------------------------------------------------
 # CLI
 # --------------------------------------------------------------------------
@@ -1393,6 +1423,18 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--prompt", required=True)
     p.add_argument("--max-tokens", type=int, default=512)
     p.set_defaults(func=cmd_rodar)
+
+    p = sub.add_parser(
+        "planos",
+        help="Planos Free/PRO/Team/Enterprise, GPU por hora e os 20% "
+             "(pagamento ainda não ativado, nada é cobrado)")
+    p.add_argument("--plano", choices=["free", "pro", "team", "enterprise"],
+                   default=None, help="Calcular a assinatura deste plano")
+    p.add_argument("--pessoas", type=int, default=1,
+                   help="Pessoas da equipe (plano por pessoa)")
+    p.add_argument("--horas-gpu", type=float, default=None,
+                   help="Estimar referência de aluguel de GPU por hora")
+    p.set_defaults(func=cmd_planos)
 
     args = parser.parse_args(argv)
     try:

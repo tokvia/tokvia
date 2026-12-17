@@ -1,14 +1,15 @@
 # Tokvia
 
-Biblioteca de **modelos otimizados** e de **treinamento** de IA, medindo
-de verdade. O **Kaggle** mede e treina na GPU grátis, a **Tokvia** otimiza,
-cataloga com número real e cobra 20% da economia, e o **Replicate** roda
-o modelo por API, pagando por segundo de GPU (repasse).
+Biblioteca de **eficiência computacional**: cada modelo com **etiqueta de
+custo** medido de verdade, para escolher o mais barato que resolve. O
+**Kaggle** mede e treina na GPU grátis, a **Tokvia** otimiza e cataloga com
+número real, e o **Replicate** roda o modelo por API, pagando por segundo
+de GPU (repasse).
 
 Sem simulação. Se o endpoint não responde, ela mostra o erro — nenhum
 número é inventado. Sem medição salva, o painel fica vazio.
 
-Versão **0.5.0**.
+Versão **0.6.0**.
 
 ## Comece aqui: 1 comando, sem modelo real
 
@@ -50,12 +51,14 @@ tokvia/
 ├── server.py          servidor web (painel + API JSON)
 ├── backend/
 │   ├── db.py          banco SQLite (tokvia.db)
-│   ├── catalogo.py    biblioteca de modelos otimizados
+│   ├── catalogo.py    biblioteca de eficiência (etiqueta de custo)
+│   ├── planos.py      Free/PRO/Team/Enterprise + GPU por hora
 │   ├── treinamento.py receitas LoRA/QLoRA/fine-tuning
 │   ├── replicate.py   rodar modelo por API (paga por segundo)
 │   └── pagamentos.py  fatura dos 20% (Asaas/Mercado Pago/Stripe)
 ├── dados/
 │   ├── catalogo.json      modelos medidos e aguardando GPU
+│   ├── planos.json        tabela de planos e GPU por hora
 │   └── treinamento.json   receitas e conjuntos de dados
 ├── kaggle/
 │   └── tokvia_kaggle.py   medir/treinar na GPU grátis do Kaggle
@@ -218,6 +221,7 @@ semanal, sessão com tempo máximo) em `docs/BIBLIOTECA.md`.
 | `POST /api/relatorio` | economia em dólar (antes/depois) |
 | `GET /api/catalogo` | biblioteca de modelos otimizados |
 | `GET /api/treinamento` | receitas e conjuntos de dados |
+| `GET /api/planos` | planos Free/PRO/Team/Enterprise + GPU/hora |
 
 Exemplo:
 
@@ -267,13 +271,36 @@ teste em GPU nem em modelo real. Isso depende do servidor que você subir.
 
 ## Modelo de receita
 
-- **20% da economia** comprovada/estimada sobre as medições antes/depois.
+Biblioteca pública **grátis** atrai todo mundo; quem precisa de modelo
+privado e segurança paga assinatura. Tabela em `dados/planos.json`:
+
+| Plano | Preço | Para quem |
+|---|---|---|
+| **Free** | US$ 0 | biblioteca pública, medições, receitas de treino |
+| **PRO** | US$ 9/mês | limites maiores, modelos privados, créditos |
+| **Team** | US$ 20/pessoa/mês | modelos privados da empresa, segurança, controle de acesso |
+| **Enterprise** | sob consulta | segurança avançada, suporte, painel corporativo |
+
+- **Aluguel de GPU por hora** a partir de **US$ 0,50/hora** (tabela de
+  referência). **Começamos alugando GPU, sem comprar placa:** Kaggle grátis
+  para medir e treinar; Replicate alugado por segundo para o cliente rodar
+  (repasse). A Tokvia não tem GPU própria.
+- **Diferencial: 20% da economia** comprovada/estimada sobre as medições antes/depois.
   **Sem economia, sem cobrança.** A taxa é configurável
   (`TAXA_COBRANCA_PADRAO` em `tokvia.py`, `--taxa-cobranca` na CLI/API).
 - O relatório mostra sempre três números em dólar: economia bruta,
   cobrança Tokvia (20%) e economia líquida do cliente (80%).
-- Receita extra: suporte/integração empresarial e painel corporativo.
-- Pagamentos **preparados, ainda não ativados**: fatura mensal dos 20%
+- Pagamentos **preparados, ainda não ativados**: nenhuma assinatura ou
+  cobrança real é feita ainda (sem provedor conectado). A conta dos planos
+  é simulação:
+
+```bash
+python3 tokvia.py planos
+python3 tokvia.py planos --plano team --pessoas 5 --horas-gpu 10
+# Team: US$ 20 x 5 pessoas = US$ 100/mês (simulação, nada é cobrado)
+```
+
+- Fatura dos 20% também **preparada, ainda não ativada**: fatura mensal dos 20%
   via Asaas ou Mercado Pago (Pix, boleto, cartão no Brasil) e Stripe
   (cartão internacional, transferência). Sem chave de provedor no
   ambiente, tudo é simulação rotulada e nada é cobrado. Para ativar,

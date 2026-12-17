@@ -18,3 +18,4 @@ preparar_relatorio.py
 # catálogo e receitas da biblioteca são públicos
 !dados/catalogo.json
 !dados/treinamento.json
+!dados/planos.json

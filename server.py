@@ -12,6 +12,7 @@ API:
     GET  /api/historico           aplicações do agente registradas
     GET  /api/catalogo            biblioteca de modelos otimizados
     GET  /api/treinamento         receitas e conjuntos de dados
+    GET  /api/planos              planos Free/PRO/Team/Enterprise + GPU/hora
     POST /api/relatorio           economia em dólar (antes/depois)
 
 A chave de API do endpoint medido vem só da variável de ambiente
@@ -33,7 +34,7 @@ sys.path.insert(0, str(RAIZ))
 
 import agent  # noqa: E402
 import tokvia  # noqa: E402
-from backend import catalogo, db, treinamento  # noqa: E402
+from backend import catalogo, db, planos, treinamento  # noqa: E402
 
 FRONTEND = RAIZ / "frontend"
 ARQUIVOS_ESTATICOS = {
@@ -128,6 +129,8 @@ class HandlerTokvia(BaseHTTPRequestHandler):
         if rota.path == "/api/treinamento":
             return self._json(200, {"ok": True,
                                     "treinamento": treinamento.carregar()})
+        if rota.path == "/api/planos":
+            return self._json(200, {"ok": True, "planos": planos.carregar()})
         if rota.path == "/api/saude":
             return self._json(200, {"ok": True, "servico": "tokvia",
                                     "versao": tokvia.VERSAO})
